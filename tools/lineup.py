@@ -3,6 +3,7 @@
 #   pip install bpy==5.3.1 pillow numpy        (Python 3.13)
 #   python tools/lineup.py [percent of the final size, 100 by default]
 # The screens are the captures of public/img; Octet's is the page's own demo, opened on Track/web/src/ui (tools/octet-screen.webp).
+# Track's phone is drawn twice, in French and in English (app-track-en*.webp).
 import json, math, sys, tempfile
 from pathlib import Path
 import bpy, bmesh  # bpy first: it brings bmesh and mathutils
@@ -18,8 +19,7 @@ S = bpy.context.scene
 
 SCREENS = []
 def capture(file):
-    """LETEC+'s captures lose their first lines, where a name of the map is cut in two."""
-    im = Image.open(REPO/file).convert('RGB'); im = im.crop((0, 24 if 'letec' in file else 0, *im.size)); path = WORK/(Path(file).stem + '.png'); im.save(path); return str(path)
+    path = WORK/(Path(file).stem + '.png'); Image.open(REPO/file).convert('RGB').save(path); return str(path)
 def material(name, color, metallic=0., rough=.5, coat=0.):
     m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF']
     b.inputs['Base Color'].default_value = (*color, 1); b.inputs['Metallic'].default_value = metallic; b.inputs['Roughness'].default_value = rough; b.inputs['Coat Weight'].default_value = coat
@@ -97,11 +97,12 @@ def laptop(name, file, width, at, turn, parent, aspect=1.6):
     slab(name+'-lid-glass', width-.008, lid-.008, .003, .032, glass, top, (0, -.001, lid/2+.008), .001)
     picture(name+'-screen', sW, sH, .008, screen_material(name, file), top, (0, -.0018, lid/2+.014))
 
+PHONE = (900, 1898)
 G = {n: empty(n, (0, 0, 0), 0) for n in ('track', 'letec', 'voxline', 'octet')}
 monitor('t-desk', 'public/img/track-desk.webp', 1.72, (-2.16, .42, 0), 13, G['track'])
-phone('t-phone', 'public/img/track-chart.webp', (900, 1859), 1.1, (-1.47, -.34, 0), -7, G['track'], steel)
-phone('l-back', 'public/img/letec-plan.webp', (720, 1339), 1.1, (-.80, .22, 0), 11, G['letec'])
-phone('l-front', 'public/img/letec-trip.webp', (720, 1339), 1.1, (-.25, -.22, 0), -5, G['letec'])
+phone('t-phone', 'public/img/track-chart-fr.webp', PHONE, 1.1, (-1.47, -.34, 0), -7, G['track'], steel)
+phone('l-back', 'public/img/letec-stop.webp', PHONE, 1.1, (-.80, .22, 0), 11, G['letec'])
+phone('l-front', 'public/img/letec-plan.webp', PHONE, 1.1, (-.25, -.22, 0), -5, G['letec'])
 laptop('v', 'public/img/voxline-desk.webp', 1.66, (.98, .10, 0), -5, G['voxline'])
 monitor('o', 'tools/octet-screen.webp', 1.72, (2.30, .50, 0), -13, G['octet'])
 
@@ -135,6 +136,10 @@ def draw(name, percent, samples):
 
 # ---- all together, screens on then off
 lit = draw('lit', 100, 80)
+def speak(lang):
+    bpy.data.materials['t-phone'].node_tree.nodes['Image Texture'].image = bpy.data.images.load(capture(f'public/img/track-chart-{lang}.webp'))
+speak('en'); S.render.use_border = True; S.render.border_min_x, S.render.border_max_x, S.render.border_min_y, S.render.border_max_y = .05, .37, 0, 1
+lit_en = draw('lit-en', 100, 80); S.render.use_border = False; speak('fr')
 for b in SCREENS: b.inputs['Emission Strength'].default_value = 0
 off = draw('off', 100, 80)
 for b in SCREENS: b.inputs['Emission Strength'].default_value = 1
@@ -144,6 +149,7 @@ for name in G:
     for n, g in G.items():
         for o in family(g): o.hide_render = n != name
     alone[name] = draw(name, 61, 64)
+    if name == 'track': speak('en'); alone_en = draw('track-en', 61, 64); speak('fr')
 for g in G.values():
     for o in family(g): o.hide_render = False
 # ---- one flat colour per app, without smoothing: where each one is seen
@@ -177,10 +183,11 @@ data = {'ratio': [W, int(h)], 'apps': {}}
 for n, m in where.items():
     m = np.asarray(Image.fromarray((m[top:bottom]*255).astype(np.uint8)).filter(ImageFilter.MinFilter(3))) > 0
     ys, xs = np.where(m); x0, x1, y0, y1 = xs.min(), xs.max()+1, ys.min(), ys.max()+1
-    a = lit[top:bottom].copy(); a[..., 3] = np.where(m, 255, 0); a[~m] = 0; a = a[y0:y1, x0:x1]; w = x1-x0
-    save(a, f'app-{n}'); save(a, f'app-{n}-1600', (round(1600*w/W), round(1600*(y1-y0)/W)))
-    one = alone[n]; ys, xs = np.where(one[..., 3] > 250); pad = int(.05*(xs.max()-xs.min()))
-    one = one[max(0, ys.min()-pad//2):ys.max()+pad*2, max(0, xs.min()-pad):xs.max()+pad]; one = soften(one, .06, .1, one[..., 3] > 250)
-    save(one, f'app-{n}-alone')
+    for lang, scene, single in (('', lit, alone[n]), ('-en', lit_en, alone_en))[:2 if n == 'track' else 1]:
+        a = scene[top:bottom].copy(); a[..., 3] = np.where(m, 255, 0); a[~m] = 0; a = a[y0:y1, x0:x1]; w = x1-x0
+        save(a, f'app-{n}{lang}'); save(a, f'app-{n}{lang}-1600', (round(1600*w/W), round(1600*(y1-y0)/W)))
+        ys, xs = np.where(alone[n][..., 3] > 250); pad = int(.05*(xs.max()-xs.min()))
+        one = single[max(0, ys.min()-pad//2):ys.max()+pad*2, max(0, xs.min()-pad):xs.max()+pad]; one = soften(one, .06, .1, one[..., 3] > 250)
+        save(one, f'app-{n}{lang}-alone')
     data['apps'][n] = {'box': [round(float(v), 3) for v in (100*x0/W, 100*y0/h, 100*w/W, 100*(y1-y0)/h)], 'small': round(1600*w/W), 'large': int(w), 'alone': [one.shape[1], one.shape[0]]}
 (REPO/'src/data/lineup.json').write_text(json.dumps(data, indent=1) + '\n')

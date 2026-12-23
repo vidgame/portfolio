@@ -76,6 +76,7 @@
 /* ---------- the screens, between two tubes that take the colour each screen has in the app ---------- */
 .shows { --tone: var(--track); --room: clamp(560px, min(61vw, 84svh), 860px); position: relative; overflow: clip; padding-block: clamp(40px, 6vw, 100px) clamp(48px, 6vw, 100px); }
 .shows[data-tone="violet"] { --tone: var(--violet); }
+.shows[data-tone="gold"] { --tone: #ffc21c; }
 .shows[data-tone="orange"] { --tone: var(--orange); }
 .shows > .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px clamp(24px, 4vw, 80px); align-items: center; }
 .shows-list { display: grid; justify-items: start; gap: clamp(4px, .7vw, 12px); }
@@ -98,6 +99,8 @@
 .phone img { border-radius: 0 0 41px 41px; flex: 1; min-height: 0; object-fit: cover; object-position: top; }
 .phone-top { display: flex; justify-content: space-between; align-items: center; padding: 9px 24px 3px 28px; font: 600 14px/1.4 var(--text, inherit); color: #fafafa; }
 .phone-top svg { width: 50px; fill: #fafafa; }
+/* The monthly recap goes on under the clock: the colours of its first line. */
+.gold .phone-top { border-radius: 41px 41px 0 0; background: linear-gradient(90deg, #251c0f, #2c1e0c, #322108, #352204, #2c1c03, #1e1204); }
 .shows-row { position: absolute; inset: 0; }
 .desktop { left: 0; top: 50%; width: 100%; transform: translate(40px, -50%); border-radius: 14px; overflow: clip; box-shadow: 0 0 0 1px #4a4e55, -14px 0 60px -10px rgb(6 182 212 / .5), 0 40px 90px -20px #000; }
 .desktop.on { transform: translateY(-50%); }

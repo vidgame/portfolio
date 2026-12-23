@@ -27,7 +27,7 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 36px; border: 0; bo
 /* Screens standing on the edge of the note below. */
 .phones { display: grid; align-items: end; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(16px, 2.6vw, 44px); padding-top: clamp(56px, 7vw, 120px); }
 .phones figcaption { font: 750 clamp(17px, 1.5vw, 24px)/1.15 var(--title); font-stretch: 90%; text-wrap: balance; padding-bottom: 14px; }
-.phones img { display: block; width: 100%; height: auto; aspect-ratio: 720 / 1290; object-fit: cover; object-position: top; background: #f2f3f1;
+.phones img { display: block; width: 100%; height: auto; aspect-ratio: 900 / 1910; object-fit: cover; object-position: top; padding-top: 3%; background: #fff;
   border: solid var(--navy); border-width: clamp(5px, .6vw, 10px) clamp(5px, .6vw, 10px) 0; border-radius: clamp(20px, 2.6vw, 44px) clamp(20px, 2.6vw, 44px) 0 0; }
 .phones-note { border-top: 4px solid var(--navy); padding-top: 14px; }
 

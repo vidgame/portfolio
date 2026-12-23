@@ -26,7 +26,7 @@ const date = (iso: string, lang: Lang) => new Date(`${iso}T12:00:00Z`)
 /** Heading that fills the page's width: the size follows from the word's width in em, wide letters on a computer, narrow on a phone. */
 const heading = (id: ProjectId) => {
   const wide = ink(NAMES[id], 150), narrow = ink(NAMES[id], 72), em = (n: number) => n.toFixed(4);
-  return `<h2 class="fit" style="--wide:${em(wide.width)};--wide-left:${em(-wide.left)}em;--narrow:${em(narrow.width)};--narrow-left:${em(-narrow.left)}em">${NAMES[id]}</h2>`;
+  return `<h2 class="fit" style="--wide:${em(wide.width)};--wide-left:${em(-wide.left)}em;--narrow:${em(narrow.width)};--narrow-left:${em(-narrow.left)}em">${NAMES[id].replace("+", "<span>+</span>")}</h2>`;
 };
 
 /** The day of the timetable in public/data/network.bin. */
@@ -51,17 +51,18 @@ export function render(lang: Lang): { head: string; body: string } {
   const percent = ([x, y, w, h]: number[]) => `left:${x}%;top:${y}%;width:${w}%;height:${h}%`;
   // Each name starts where its app starts in the picture.
   const columns = ORDER.map((id, i) => `${(shots[id].box[0] - (i ? shots[ORDER[i - 1]].box[0] : 0)).toFixed(2)}%`).join(" ") + " 1fr";
+  const own = (id: ProjectId) => `app-${id}`;
   const srcset = (name: string, small: number, large: number) => `src="${base}img/${name}-1600.webp" srcset="${base}img/${name}-1600.webp ${small}w, ${base}img/${name}.webp ${large}w"`;
   const lineup = `<section class="apps" id="projects" aria-labelledby="projects-title"><div class="lineup" id="lineup" style="--left:${shots.track.box[0]}%;--right:${(100 - shots.octet.box[0] - shots.octet.box[2]).toFixed(2)}%;--columns:${columns}">
     <header><h2 id="projects-title">${t.apps.title}</h2><p>${t.apps.text}</p></header>
     <nav aria-labelledby="projects-title">
       <div class="shot" style="aspect-ratio:${ratio[0]}/${ratio[1]}">
         <img ${srcset("apps", 1600, ratio[0])} sizes="(max-width: 2000px) 110vw, 2200px" width="${ratio[0]}" height="${ratio[1]}" alt="${esc(t.apps.picture)}" loading="lazy" decoding="async">
-        ${ORDER.map(id => `<img class="lit ${id}" style="${percent(shots[id].box)}" ${srcset(`app-${id}`, shots[id].small, shots[id].large)} sizes="${Math.round(shots[id].box[2])}vw" alt="" loading="lazy" decoding="async">`).join("")}
+        ${ORDER.map(id => `<img class="lit ${id}" style="${percent(shots[id].box)}" ${srcset(own(id), shots[id].small, shots[id].large)} sizes="${Math.round(shots[id].box[2])}vw" alt="" loading="lazy" decoding="async">`).join("")}
         ${ORDER.map(id => `<a class="hit ${id}" style="${percent(shots[id].box)}" href="#${id}" data-id="${id}" tabindex="-1" aria-hidden="true"></a>`).join("")}
       </div>
       <ul>${ORDER.map(id => `<li><a class="app ${id}" href="#${id}" data-id="${id}">
-        <img class="app-alone" src="${base}img/app-${id}-alone.webp" width="${shots[id].alone[0]}" height="${shots[id].alone[1]}" alt="" loading="lazy" decoding="async">
+        <img class="app-alone" src="${base}img/${own(id)}-alone.webp" width="${shots[id].alone[0]}" height="${shots[id].alone[1]}" alt="" loading="lazy" decoding="async">
         <span class="app-name"><img class="app-icon" src="${base}img/icon-${id}.webp" width="144" height="144" alt="" loading="lazy" decoding="async"><strong>${NAMES[id]}</strong></span>
         <span>${t.projects[id].tag}</span><span class="app-where">${t.projects[id].runsOn}</span><span class="app-news">${projects[id].public ? "" : t.projects[id].unreleased}</span></a></li>`).join("")}</ul>
     </nav></div></section>`;
@@ -94,7 +95,7 @@ export function render(lang: Lang): { head: string; body: string } {
     const c = t.projects[id];
     return `<section class="world ${id}" id="${id}" aria-label="${NAMES[id]}">
       <header class="world-head wrap">${heading(id)}</header>
-      <div class="wrap intro"><p class="lead">${c.lead}</p>
+      <div class="wrap intro"><div class="lead">${id === "letec" ? `<img src="${base}img/icon-letec.webp" width="144" height="144" alt="${t.letec.logo}" loading="lazy" decoding="async">` : ""}<p>${c.lead}</p></div>
         <div class="about">${c.about.map(p => `<p>${p}</p>`).join("")}<div class="actions">${actions}</div></div>${news(id)}</div>
       ${body}</section>`;
   };
@@ -103,7 +104,7 @@ export function render(lang: Lang): { head: string; body: string } {
   // ---- Track: a scene, then the screens of the app, in the world of its own film
   const points = sessions.map((_, i) => { const [x, y] = spot(i); return [inset(x) * 1000, y * 1000]; }), line = curve(points);
   const still = (name: string, alt: string) => `<picture><source media="(max-aspect-ratio: 9/10)" srcset="${base}img/track-${name}-tall.webp" width="780" height="1688">${img(`track-${name}.webp`, alt, 1920, 1200)}</picture>`;
-  const tones = ["cyan", "violet", "orange", "cyan", "white"], files = ["chart", "records", "timer", "home", "desk"];
+  const tones = ["cyan", "gold", "violet", "orange", "cyan", "white"], files = ["chart", "month", "records", "timer", "home", "desk"];
   const signal = `<svg viewBox="0 0 52 14" aria-hidden="true"><path d="M0 14 14 0v14zM19 5a12 12 0 0 1 16 0l-8 9zM41 2h2V0h4v2h2v12h-8z"/></svg>`;
   const track = `<section class="world track" id="track" aria-label="${NAMES.track}">
     <header class="world-head wrap">${heading("track")}</header>
@@ -129,8 +130,8 @@ export function render(lang: Lang): { head: string; body: string } {
         `<button role="tab" id="show-tab-${i}" aria-controls="show-${i}" aria-selected="${!i}" tabindex="${i ? -1 : 0}" data-tone="${tones[i]}"><strong>${word}</strong><span>${text}</span></button>`).join("")}</div>
       <div class="shows-text">${t.track.shows.map(([, text], i) => `<p${i ? " hidden" : ""}>${text}</p>`).join("")}</div>
       <div class="shows-room"><i class="tube" aria-hidden="true"></i><i class="tube" aria-hidden="true"></i>
-        <div class="shows-row" id="shows-row" tabindex="0" role="group" aria-label="${t.track.showsLabel}">${t.track.shows.map(([, , alt], i) => `<div class="device ${files[i] === "desk" ? "desktop" : "phone"}${i ? "" : " on"}" role="tabpanel" id="show-${i}" aria-labelledby="show-tab-${i}">${
-          files[i] === "desk" ? `<picture><source media="(max-width: 640px)" srcset="${base}img/track-desk-tall.webp" width="1440" height="2256">${img("track-desk.webp", alt, 2048, 1280)}</picture>` : `<p class="phone-top" aria-hidden="true">18:42${signal}</p>${img(`track-${files[i]}.webp`, alt, 900, 1859)}`}</div>`).join("")}</div></div>
+        <div class="shows-row" id="shows-row" tabindex="0" role="group" aria-label="${t.track.showsLabel}">${t.track.shows.map(([, , alt], i) => `<div class="device ${files[i] === "desk" ? "desktop" : "phone"}${files[i] === "month" ? " gold" : ""}${i ? "" : " on"}" role="tabpanel" id="show-${i}" aria-labelledby="show-tab-${i}">${
+          files[i] === "desk" ? `<picture><source media="(max-width: 640px)" srcset="${base}img/track-desk-tall.webp" width="1440" height="2256">${img("track-desk.webp", alt, 2048, 1280)}</picture>` : `<p class="phone-top" aria-hidden="true">18:42${signal}</p>${img(`track-${files[i]}-${lang}.webp`, alt, 900, 1898)}`}</div>`).join("")}</div></div>
       <p class="small shows-note">${t.track.note}</p></div></div>
     <div class="wrap intro track-about">${news("track")}<div class="about">${t.projects.track.about.map(p => `<p>${p}</p>`).join("")}<div class="actions">${button(github("track"), t.code, " line")}</div></div></div>
     ${facts("track")}</section>`;
@@ -151,7 +152,7 @@ export function render(lang: Lang): { head: string; body: string } {
       </div>
       <p class="wrap small"><span id="net-date">${t.letec.day} ${networkDay(lang)}.</span> ${t.letec.credit} ${t.letec.unofficial}</p>
     </div>
-    ${screens("letec", [["letec-near.webp", 720, 1363], ["letec-stop.webp", 720, 1363], ["letec-trip.webp", 720, 1363], ["letec-plan.webp", 720, 1363]])}
+    ${screens("letec", [["letec-near.webp", 900, 1898], ["letec-stop.webp", 900, 1898], ["letec-options.webp", 900, 1898], ["letec-plan.webp", 900, 1898]])}
     ${facts("letec")}`);
 
   const voxline = world("voxline",

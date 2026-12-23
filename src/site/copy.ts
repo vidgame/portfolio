@@ -32,7 +32,7 @@ export interface Copy {
   code: string;
   projects: Record<ProjectId, ProjectCopy>;
   track: { apk: string; web: string; film: string; close: string; first: string; second: string; hint: string; /** {} stands for the value. */ estimated: string; side: string; record: string; dayLabel: string; stills: [string, string]; showsLabel: string; shows: [word: string, text: string, alt: string][]; note: string };
-  letec: { apk: string; web: string; mapLabel: string; running: string; time: string; play: string; pause: string; region: string; places: string; loading: string; failed: string; day: string; credit: string; unofficial: string; screens: [string, string][]; screensLabel: string; screensNote: string };
+  letec: { logo: string; apk: string; web: string; mapLabel: string; running: string; time: string; play: string; pause: string; region: string; places: string; loading: string; failed: string; day: string; credit: string; unofficial: string; screens: [string, string][]; screensLabel: string; screensNote: string };
   voxline: { soon: string; released: string; play: string; pause: string; timeline: string; language: string; original: string; english: string; both: string; speakers: [string, string]; hint: string; shot: string; shotAlt: string };
   octet: { demo: string; back: string; map: string; list: string; files: string; root: string; other: string; items: [string, string]; name: string; size: string; share: string; copy: string; copied: string; select: string };
   shared: { title: string; text: string;  stations: { name: string; text: string; lines: ProjectId[] }[] };
@@ -110,28 +110,29 @@ export const fr: Copy = {
     showsLabel: "Écrans de Track",
     shows: [
       ["Progression", "Séance après séance, la courbe et le 1RM estimé de chaque exercice.", "Le développé couché dans Track : courbe sur trois mois, 97,5 kg, et historique"],
-      ["Records", "Fixez une charge à atteindre et voyez ce qu’il reste à faire.", "Les records dans Track : niveau, points et objectifs en cours"],
+      ["Bilan du mois", "Au début de chaque mois, Track vous raconte le précédent, en images.", "Le bilan de novembre dans Track : un disque de 40 kg, +6,7 % au développé militaire, et deux autres records"],
+      ["Records", "Votre meilleure série à chaque exercice, et vos objectifs juste à côté.", "Les records dans Track : 75 kg × 9 au développé couché, tractions lestées à 15 kg × 10"],
       ["Repos", "Un minuteur prêt entre deux séries.", "Le minuteur de Track, en marche"],
       ["Exercices", "Tous au même endroit, avec les progrès de chaque groupe musculaire sur 30 jours.", "L’accueil de Track : progression par groupe musculaire et liste d’exercices"],
       ["Grand écran", "La même app dans le navigateur, même hors ligne.", "Le tableau de bord de Track sur ordinateur : volume par semaine et derniers exercices"],
     ],
-    note: "Track dans le navigateur, avec les données de démonstration de l’app.",
+    note: "Track 1.4 sur Android, et dans le navigateur pour le grand écran, avec des données de démonstration.",
   },
   letec: {
-    apk: "Télécharger l’APK", web: "Ouvrir le site",
+    logo: "Le logo de LETEC+ : un T blanc en forme de flèche, sur fond bleu", apk: "Télécharger l’APK", web: "Ouvrir le site",
     mapLabel: "Carte animée du réseau TEC", running: "véhicules en route en Wallonie", time: "Heure", play: "Lancer", pause: "Arrêter",
     region: "Wallonie", places: "Cadrer la carte sur", loading: "Chargement du réseau…",
     failed: "Le réseau n’a pas pu être chargé. Rechargez la page pour réessayer.",
     day: "Positions selon les horaires du", credit: "Horaires : LETEC – Open Data via Belgian Mobility, CC BY 4.0, simplifiés pour cette carte.",
     unofficial: "LETEC+ est une app indépendante et non officielle, sans lien avec LETEC (TEC), l’OTW ou Belgian Mobility.",
     screens: [
-      ["Les arrêts autour de vous", "Liste des arrêts proches du centre de Liège, avec leur distance, sous la carte."],
-      ["Les prochains départs", "Page de la gare des bus de Namur : départs à venir, minutes d’attente et filtre par ligne."],
-      ["Le bus, arrêt par arrêt", "Course de la ligne E86 vers Philippeville, tracée sur la carte, avec l’heure à chaque arrêt."],
-      ["Le trajet, de porte à porte", "Itinéraire de Gosselies à Marcinelle, avec une correspondance entre le métro M3 et le bus 18."],
+      ["Les arrêts autour de vous", "Liste des arrêts proches du centre de Liège, avec leur distance."],
+      ["Les prochains départs", "Départs de la place Saint-Lambert, quai A : ligne, destination et heure."],
+      ["Les itinéraires comparés", "Quatre itinéraires trouvés de Gosselies à Marcinelle, avec leur durée, leurs lignes et la marche. Le premier est recommandé."],
+      ["Le trajet, de porte à porte", "Le premier itinéraire sur la carte, une couleur par étape : le bus 86, le bus 3, puis la marche."],
     ],
     screensLabel: "Écrans de LETEC+",
-    screensNote: "LETEC+ web, avec les horaires du 23 décembre 2026. Fond de carte : OpenFreeMap © OpenMapTiles, données © OpenStreetMap.",
+    screensNote: "LETEC+ sur Android, avec les horaires du 23 décembre 2026. Fond de carte : OpenFreeMap © OpenMapTiles, données © OpenStreetMap.",
   },
   voxline: {
     soon: "Bientôt en bêta. Le code et les installeurs seront publics à ce moment-là.", released: "Télécharger Voxline",
@@ -242,28 +243,29 @@ export const en: Copy = {
     showsLabel: "Screens of Track",
     shows: [
       ["Progress", "Workout after workout, the curve and the estimated 1RM of each exercise.", "The bench press in Track: curve over three months, 97.5 kg, and history"],
-      ["Records", "Set a weight to reach and see how far there is to go.", "Records in Track: level, points and current goals"],
+      ["Monthly recap", "At the start of each month, Track tells you about the last one, in pictures.", "The recap of November in Track: a 40 kg plate, +6.7% on the overhead press, and two other records"],
+      ["Records", "Your best set on every exercise, with your goals right next to them.", "Records in Track: 75 kg × 9 on the bench press, weighted pull-ups at 15 kg × 10"],
       ["Rest", "A timer ready between two sets.", "The rest timer of Track, running"],
       ["Exercises", "All in one place, with the progress of each muscle group over 30 days.", "Track’s home screen: progress per muscle group and list of exercises"],
       ["Big screen", "The same app in the browser, even offline.", "Track’s dashboard on a computer: volume per week and latest exercises"],
     ],
-    note: "Track in the browser, with the app’s demo data. The app is in French; English is in beta on Android.",
+    note: "Track 1.4 on Android, where English is in beta, and in the browser, in French, for the big screen. Demo data.",
   },
   letec: {
-    apk: "Download the APK", web: "Open the website",
+    logo: "The logo of LETEC+: a white T shaped like an arrow, on blue", apk: "Download the APK", web: "Open the website",
     mapLabel: "Moving map of the TEC network", running: "vehicles on the road in Wallonia", time: "Time", play: "Play", pause: "Pause",
     region: "Wallonia", places: "Frame the map on", loading: "Loading the network…",
     failed: "The network could not be loaded. Reload the page to try again.",
     day: "Positions from the timetable of", credit: "Timetables: LETEC – Open Data via Belgian Mobility, CC BY 4.0, simplified for this map.",
     unofficial: "LETEC+ is an independent, unofficial app, with no link to LETEC (TEC), the OTW or Belgian Mobility.",
     screens: [
-      ["The stops around you", "List of the stops near the centre of Liège, with their distance, below the map."],
-      ["The next departures", "Page of the Namur bus station: departures to come, minutes to wait and a filter by line."],
-      ["The bus, stop by stop", "A trip of line E86 to Philippeville, drawn on the map, with the time at each stop."],
-      ["The journey, door to door", "Journey from Gosselies to Marcinelle, changing from metro M3 to bus 18."],
+      ["The stops around you", "List of the stops near the centre of Liège, with their distance."],
+      ["The next departures", "Departures from Place Saint-Lambert in Liège, platform A: line, destination and time."],
+      ["The journeys compared", "Four journeys found from Gosselies to Marcinelle, with their length, lines and walks. The first one is recommended."],
+      ["The journey, door to door", "The first journey on the map, one colour per step: bus 86, bus 3, then a walk."],
     ],
     screensLabel: "Screens of LETEC+",
-    screensNote: "LETEC+ web, with the timetable of 23 December 2026. The app is in French. Base map: OpenFreeMap © OpenMapTiles, data © OpenStreetMap.",
+    screensNote: "LETEC+ on Android, with the timetable of 23 December 2026. The app is in French. Base map: OpenFreeMap © OpenMapTiles, data © OpenStreetMap.",
   },
   voxline: {
     soon: "Beta coming soon. The code and the installers will be public then.", released: "Download Voxline",
