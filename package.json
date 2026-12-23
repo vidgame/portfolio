@@ -13,10 +13,12 @@
   },
   "dependencies": {
     "@fontsource-variable/anybody": "^5.2.0",
-    "@fontsource-variable/hanken-grotesk": "^5.2.0"
+    "@fontsource-variable/hanken-grotesk": "^5.2.0",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "@types/three": "^0.188.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.4"
   }

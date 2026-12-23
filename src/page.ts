@@ -1,7 +1,7 @@
 // What every part of the page needs: the words left for the scripts, the visitor's settings, crisp canvases.
 import type { Copy, Lang } from "./site/copy.ts";
 
-interface PageCopy { lang: Lang; base: string; octet: Copy["octet"]; failed: string; speakers: [string, string] }
+interface PageCopy { lang: Lang; base: string; names: Record<string, string>; news: Copy["news"]; octet: Copy["octet"]; failed: string; speakers: [string, string] }
 export const page: PageCopy = JSON.parse(document.getElementById("copy")!.textContent!);
 
 export const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -22,7 +22,7 @@ export function sharpen(canvas: HTMLCanvasElement): { ctx: CanvasRenderingContex
 }
 
 /** Calls `draw` at each frame while `canvas` is on screen and `wanted` says so. */
-export function animate(canvas: Element, draw: (seconds: number) => void, wanted: () => boolean): () => void {
+export function animate(canvas: Element, draw: (seconds: number) => void, wanted: () => boolean, threshold = 0): () => void {
   let visible = false, last = 0, frame = 0;
   const step = (now: number) => {
     frame = 0;
@@ -32,7 +32,8 @@ export function animate(canvas: Element, draw: (seconds: number) => void, wanted
     frame = requestAnimationFrame(step);
   };
   const wake = () => { if (!frame) frame = requestAnimationFrame(step); };
-  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) wake(); }).observe(canvas);
+  // A busy page gets several answers at once: only the last one is still true.
+  new IntersectionObserver(seen => { const now = seen.at(-1)!; visible = now.isIntersecting && now.intersectionRatio >= threshold; if (visible) wake(); }, { threshold }).observe(canvas);
   return wake;
 }
 

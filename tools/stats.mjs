@@ -56,6 +56,20 @@ function treeOf(name, files) {
   return [name, pack(top)];
 }
 
+/** Commits per day, the oldest first: the activity shown under the presentation. */
+function daysOf(dir) {
+  const days = new Map();
+  for (const day of git(dir, "log", "--format=%as").split("\n").filter(Boolean)) days.set(day, (days.get(day) ?? 0) + 1);
+  return [...days].sort(([a], [b]) => a < b ? -1 : 1);
+}
+
+/** The last changes worth telling: neither merges nor robots. src/news.ts asks GitHub for the same list in the browser. */
+function newsOf(dir) {
+  return git(dir, "log", "--no-merges", "-80", "--format=%H%x09%aI%x09%an%x09%s").split("\n").filter(Boolean)
+    .map(line => { const [sha, date, author, ...text] = line.split("\t"); return { sha: sha.slice(0, 7), date: new Date(date).toISOString(), author, text: text.join(" ") }; })
+    .filter(({ author }) => !author.endsWith("[bot]")).slice(0, 3).map(({ sha, date, text }) => ({ sha, date, text }));
+}
+
 const before = read(statsFile, { projects: {} });
 const trees = new Map(read(treeFile, []).map(tree => [tree[0], tree]));
 const projects = {};
@@ -89,6 +103,9 @@ for (const [id, repo] of Object.entries(PROJECTS)) {
       files: files.length,
       tests: git(dir, "grep", "-hcE", TEST, "HEAD").split("\n").reduce((sum, n) => sum + Number(n), 0),
       commits: Number(git(dir, "rev-list", "--count", "HEAD")),
+      days: daysOf(dir),
+      // What a private repository is working on stays private too.
+      news: isPublic ? newsOf(dir) : [],
       release: release === undefined ? known?.release ?? null
         : release && { version: release.tag_name.replace(/^v/, ""), date: release.published_at.slice(0, 10) },
     };
@@ -101,6 +118,8 @@ for (const [id, repo] of Object.entries(PROJECTS)) {
   }
 }
 
-writeFileSync(statsFile, JSON.stringify({ measured: new Date().toISOString().slice(0, 10), projects }, null, 2) + "\n");
+const text = JSON.stringify({ measured: new Date().toISOString().slice(0, 10), projects }, null, 2)
+  .replace(/\[\s+("\d{4}-\d\d-\d\d"),\s+(\d+)\s+\]/g, "[$1, $2]"); // one day per line
+writeFileSync(statsFile, text + "\n");
 writeFileSync(treeFile, JSON.stringify(Object.values(PROJECTS).filter(repo => trees.has(repo)).map(repo => trees.get(repo))) + "\n");
-console.log(projects);
+console.table(Object.fromEntries(Object.entries(projects).map(([id, { days, news, release, ...p }]) => [id, { ...p, days: days?.length, news: news?.length, release: release?.version }])));

@@ -7,7 +7,7 @@ l’algorithme d’[Octet](https://github.com/vidgame/octet). Un clic sur une tu
 
 | Projet | À essayer | D’où cela vient |
 | --- | --- | --- |
-| [Track](https://github.com/vidgame/Track) | charger une barre et lire le 1RM estimé | la formule de l’app (`src/lib/e1rm.ts`) |
+| [Track](https://github.com/vidgame/Track) | parcourir 72 séances de développé couché, la barre se charge comme ce jour-là | les données de démonstration et la formule de l’app (`src/data/bench.json`, `src/lib/e1rm.ts`) |
 | [LETEC+](https://github.com/vidgame/letec-plus) | une journée de tous les bus et métros de Wallonie | les horaires officiels du TEC (`tools/build_network.py`) |
 | Voxline | une conversation transcrite, traduite, mot par mot | une vraie analyse de l’app (`src/data/dialogue.json`) |
 | [Octet](https://github.com/vidgame/octet) | parcourir les fichiers de mes dépôts publics | l’algorithme et les couleurs de l’app (`src/lib/treemap.ts`) |
@@ -19,14 +19,23 @@ Node 22, et Python 3.11 pour les horaires.
 ```sh
 npm install
 npm run dev            # http://localhost:5173
-npm test               # calculs : carte, 1RM, disques, réseau
+npm test               # calculs : carte, 1RM, disques, réseau, dernières modifications
 npm run build          # site statique dans dist/
-npm run data           # taille du code, commits, tests, versions : src/data/projects.json et tree.json
+npm run data           # taille du code, commits par jour, derniers commits, tests, versions : src/data/projects.json et tree.json
 npm run data:network   # horaires TEC du jour (environ 90 Mo téléchargés) : public/data/network.bin
 ```
 
 Vite et TypeScript, sans framework. Le HTML est écrit au moment du build (`src/site/render.ts`), les scripts n’ajoutent que ce
 qui bouge. Les textes des deux langues sont dans `src/site/copy.ts`.
+
+- **Dernières modifications** (`src/news.ts`) : le navigateur du visiteur demande à l’API publique de GitHub les derniers commits
+  de chaque projet public, sans clé, au plus toutes les dix minutes. Une notification dit ce qui a changé depuis sa dernière
+  visite ; la date de cette visite reste dans son navigateur. Si GitHub ne répond pas, la liste de la dernière publication reste affichée.
+- **Carte de LETEC+** (`src/netview.ts`, `src/net.worker.ts`) : les lignes sont dessinées en dehors du fil principal, la page ne
+  se fige donc pas pendant un zoom.
+- **Barre de Track** (`src/demos/bar3d.ts`) : three.js, chargé seulement à l’approche de la section, et seulement avec une vraie
+  carte graphique. Sinon une image la remplace.
+- **Couleurs** : celles des apps. Track : argent `#d3d7de`, nuit `#09090b`, cyan `#06b6d4`.
 
 ## Mise en ligne
 
@@ -41,4 +50,5 @@ ajoute d’elle-même le lien, la version et ses fichiers dans la carte d’Octe
 - Horaires : LETEC – Open Data via Belgian Mobility, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), simplifiés.
   LETEC+ est une app indépendante et non officielle, sans lien avec LETEC (TEC), l’OTW ou Belgian Mobility.
 - Fond de carte des captures de LETEC+ : [OpenFreeMap](https://openfreemap.org/) © OpenMapTiles, données © contributeurs OpenStreetMap.
+- 3D : [three.js](https://threejs.org/), licence MIT.
 - Polices : [Anybody](https://github.com/Etcetera-Type-Co/Anybody) et [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk), licence OFL.

@@ -2,6 +2,7 @@
 // complete before any script, and the scripts only add what moves.
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
+import { inset, sessions, spot, START } from "../lib/bench.ts";
 import { ink } from "../lib/fit.ts";
 import { layout } from "../lib/treemap.ts";
 import { en, fr, type Copy, type Lang, type ProjectId } from "./copy.ts";
@@ -9,7 +10,7 @@ import { en, fr, type Copy, type Lang, type ProjectId } from "./copy.ts";
 /** Where the page is published: search engines and shared links need the full address. */
 const SITE = "https://vidgame.github.io/portfolio/";
 
-interface Project { repo: string; public: boolean; bytes: number; files: number; tests: number; commits: number; release: { version: string; date: string } | null }
+interface Project { repo: string; public: boolean; bytes: number; files: number; tests: number; commits: number; days: [string, number][]; news: { sha: string; date: string; text: string }[]; release: { version: string; date: string } | null }
 
 const json = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const NAMES: Record<ProjectId, string> = { track: "Track", letec: "LETEC+", voxline: "Voxline", octet: "Octet" };
@@ -39,7 +40,7 @@ function networkDay(lang: Lang): string {
 
 export function render(lang: Lang): { head: string; body: string } {
   const t: Copy = lang === "fr" ? fr : en;
-  const { projects } = json("../data/projects.json") as { projects: Record<ProjectId, Project> };
+  const { projects, measured } = json("../data/projects.json") as { measured: string; projects: Record<ProjectId, Project> };
   const base = lang === "fr" ? "" : "../";
   const img = (name: string, alt: string, w: number, h: number, extra = "") =>
     `<img src="${base}img/${name}" alt="${esc(alt)}" width="${w}" height="${h}" loading="lazy" decoding="async"${extra}>`;
@@ -54,7 +55,7 @@ export function render(lang: Lang): { head: string; body: string } {
     return `<a class="tile ${id}${box.y ? "" : " top"}" href="#${id}" data-id="${id}" data-word="${NAMES[id]}" data-bytes="${p.bytes}" data-commits="${p.commits}"
       style="left:${box.x / 2}%;top:${box.y}%;width:${box.w / 2}%;height:${box.h}%">
       <span class="tile-art" aria-hidden="true">${tileArt(id, order, still)}</span>
-      <span class="tile-top"><span class="tile-tag">${t.projects[id].tag}</span>
+      <span class="tile-top"><span class="tile-tag">${t.projects[id].tag}<span class="tile-news"></span></span>
         <span class="tile-size" data-bytes-text="${megabytes(p.bytes, lang)}" data-commits-text="${t.map.commitsUnit(p.commits)}">${megabytes(p.bytes, lang)}</span></span>
       <span class="tile-name">${NAMES[id]}</span></a>`;
   };
@@ -69,39 +70,48 @@ export function render(lang: Lang): { head: string; body: string } {
     return `<dl class="facts wrap">${list.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
   };
 
+  /** The latest changes, as of the last publication. news.ts brings them up to date in the browser. */
+  const news = (id: ProjectId) => {
+    const p = projects[id];
+    if (!p.public || !p.news.length) return "";
+    return `<div class="news" data-project="${id}" data-repo="${p.repo}"><h3>${t.news.title}</h3><ul>${p.news.map(change =>
+      `<li data-sha="${change.sha}"><a href="https://github.com/${p.repo}/commit/${change.sha}"><time datetime="${change.date}">${date(change.date.slice(0, 10), lang)}</time> <span lang="fr">${esc(change.text)}</span></a></li>`).join("")}</ul></div>`;
+  };
+  const screens = (id: "track" | "letec", names: [file: string, w: number, h: number][]) => {
+    const { screens, screensLabel, screensNote } = t[id];
+    return `<div class="phones wrap" role="group" aria-label="${screensLabel}" tabindex="0">${screens.map(([title, alt], i) =>
+      `<figure${names[i][1] > names[i][2] ? ' class="wide"' : ""}><figcaption>${title}</figcaption>${img(names[i][0], alt, names[i][1], names[i][2])}</figure>`).join("")}</div>
+    <p class="wrap small phones-note">${screensNote}</p>`;
+  };
+
   const world = (id: ProjectId, actions: string, body: string) => {
     const c = t.projects[id];
     return `<section class="world ${id}" id="${id}" aria-label="${NAMES[id]}">
       <header class="world-head wrap">${heading(id)}</header>
       <div class="wrap intro"><p class="lead">${c.lead}</p>
-        <div class="about">${c.about.map(p => `<p>${p}</p>`).join("")}<div class="actions">${actions}</div></div></div>
-      ${body}${facts(id)}</section>`;
+        <div class="about">${c.about.map(p => `<p>${p}</p>`).join("")}<div class="actions">${actions}</div></div>${news(id)}</div>
+      ${body}</section>`;
   };
   const github = (id: ProjectId) => `https://github.com/${projects[id].repo}`;
 
-  const slider = (id: string, label: string, min: number, max: number, step: number, value: number) =>
-    `<label class="slider" for="${id}"><span>${label}</span><output for="${id}" id="${id}-out"></output>
-      <input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${value}"></label>`;
-
+  const points = sessions.map((_, i) => { const [x, y] = spot(i); return [inset(x) * 1000, y * 1000]; });
+  const edge = `M-10 ${points[0][1].toFixed(1)}H${START * 1000}${curve(points).replace(/^M[^A-Z]*/, "")}H1010`, area = `${edge}V1001H-10Z`;
   const track = world("track",
     button(`${github("track")}/releases/latest`, t.track.apk) + button("https://vidgame.github.io/Track/", t.track.web, " line") + button(github("track"), t.code, " line"),
-    `<div class="lab" id="lab">
-      <div class="wrap lab-head"><h3>${t.track.labTitle}</h3><p>${t.track.labText}</p></div>
-      <div class="barbell" id="barbell" role="img" aria-label="${t.track.barLabel}" data-label="${t.track.barLabel}"></div>
-      <div class="wrap lab-grid">
-        <div class="sliders">${slider("load", t.track.load, 20, 200, 2.5, 75)}${slider("reps", t.track.reps, 1, 12, 1, 9)}${slider("rir", t.track.rir, 0, 4, 1, 0)}</div>
-        <p class="result"><span>${t.track.result}</span><output id="e1rm" for="load reps rir"></output></p>
-        <div class="table"><p id="table-label">${t.track.table}</p><ol id="repmax" aria-labelledby="table-label"></ol></div>
+    `<div class="bench" id="bench">
+      <div class="bench-chart">
+        <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="bench-glow" x2="0" y2="1"><stop stop-color="#06b6d4" stop-opacity=".34"/><stop offset=".8" stop-color="#06b6d4" stop-opacity="0"/></linearGradient></defs><path class="area" d="${area}"/><path class="glow" d="${area}"/><path class="edge" d="${edge}"/></svg>
+        <i class="bench-mark" id="bench-mark" aria-hidden="true"></i>
+        <input type="range" id="bench-day" min="0" max="${sessions.length - 1}" value="${sessions.length - 1}" aria-label="${t.track.dayLabel}">
+        <div class="wrap bench-read"><p class="bench-date" id="bench-date" data-record="${t.track.record}"></p>
+          <p class="bench-max"><output id="bench-max" for="bench-day"></output> <span>${t.track.estimated}</span></p><p class="bench-sets" id="bench-sets"></p></div>
       </div>
-    </div>
-    <figure class="shots wrap">
-      <div class="shots-row">
-        ${img("track-desk.webp", t.track.shotAlts[3], 2000, 1250, ' class="desk"')}
-        ${img("track-phone-home.webp", t.track.shotAlts[0], 620, 1342, ' class="phone p1"')}
-        ${img("track-phone-ex.webp", t.track.shotAlts[1], 620, 1342, ' class="phone p2"')}
-        ${img("track-phone-rec.webp", t.track.shotAlts[2], 620, 1342, ' class="phone p3"')}
-      </div>
-      <figcaption>${t.track.shots}</figcaption></figure>`);
+      <div class="night">
+        <div class="bench-bar">${img("track-bar.webp", t.track.barAlt, 1440, 520)}<canvas id="bench-canvas" aria-hidden="true"></canvas></div>
+        <div class="wrap bench-text"><h3>${t.track.benchTitle}</h3><div><p class="bench-live">${t.track.benchText[0]}</p><p>${t.track.benchText[1]}</p></div></div>
+        ${screens("track", [["track-phone-home.webp", 620, 1342], ["track-desk.webp", 2000, 1250], ["track-phone-rec.webp", 620, 1342]])}
+        ${facts("track")}
+      </div></div>`);
 
   const letec = world("letec",
     button(`${github("letec")}/releases/latest`, t.letec.apk) + button("https://vidgame.github.io/letec-plus/", t.letec.web, " line") + button(github("letec"), t.code, " line"),
@@ -119,9 +129,8 @@ export function render(lang: Lang): { head: string; body: string } {
       </div>
       <p class="wrap small"><span id="net-date">${t.letec.day} ${networkDay(lang)}.</span> ${t.letec.credit} ${t.letec.unofficial}</p>
     </div>
-    <div class="phones wrap" role="group" aria-label="${t.letec.screensLabel}" tabindex="0">${t.letec.screens.map(([title, alt], i) =>
-      `<figure><figcaption>${title}</figcaption>${img(`letec-${["near", "stop", "trip", "plan"][i]}.webp`, alt, 720, 1363)}</figure>`).join("")}</div>
-    <p class="wrap small phones-note">${t.letec.screensNote}</p>`);
+    ${screens("letec", [["letec-near.webp", 720, 1363], ["letec-stop.webp", 720, 1363], ["letec-trip.webp", 720, 1363], ["letec-plan.webp", 720, 1363]])}
+    ${facts("letec")}`);
 
   const voxline = world("voxline",
     projects.voxline.public
@@ -137,11 +146,13 @@ export function render(lang: Lang): { head: string; body: string } {
         <ul class="talk-speakers"><li>${t.voxline.speakers[0]}</li><li>${t.voxline.speakers[1]}</li></ul></div>
       <p class="wrap small">${t.voxline.hint}</p>
     </div>
-    <figure class="wrap window">${img("voxline-desk.webp", t.voxline.shotAlt, 2000, 1250)}<figcaption>${t.voxline.shot}</figcaption></figure>`);
+    <figure class="wrap window">${img("voxline-desk.webp", t.voxline.shotAlt, 2000, 1250)}<figcaption>${t.voxline.shot}</figcaption></figure>
+    ${facts("voxline")}`);
 
   const octet = world("octet", button(github("octet"), t.code),
     `<div class="wrap"><p class="demo-label" id="octet-label">${t.octet.demo}</p>
-      <div class="octet-app" id="octet-app" role="group" aria-labelledby="octet-label"></div></div>`);
+      <div class="octet-app" id="octet-app" role="group" aria-labelledby="octet-label"></div></div>
+    ${facts("octet")}`);
 
   const shared = `<section class="shared" id="shared"><div class="wrap">
       <div class="shared-head"><h2>${t.shared.title}</h2><p>${t.shared.text}</p></div>
@@ -157,13 +168,30 @@ export function render(lang: Lang): { head: string; body: string } {
     </div></section>`;
 
   const total = ORDER.reduce((sum, id) => sum + projects[id].bytes, 0);
+  // ---- who makes them, and the work of each day since the first commit
+  const first = ORDER.map(id => projects[id].days[0][0]).sort()[0], count = ORDER.reduce((sum, id) => sum + projects[id].commits, 0);
+  const days: string[] = [];
+  for (let day = new Date(`${first}T12:00:00Z`); day.toISOString().slice(0, 10) <= measured; day = new Date(day.getTime() + 86_400_000)) days.push(day.toISOString().slice(0, 10));
+  const per = Object.fromEntries(ORDER.map(id => [id, new Map(projects[id].days)])) as Record<ProjectId, Map<string, number>>;
+  const work = days.slice(-90).map(day => ({ day, parts: ORDER.map(id => [id, per[id].get(day) ?? 0] as const).filter(([, n]) => n) }));
+  const most = Math.max(...work.map(({ parts }) => parts.reduce((sum, [, n]) => sum + n, 0)));
+  const chip = (id: ProjectId) => `<a class="chip ${id}" href="#${id}" data-id="${id}"><span>${NAMES[id]}</span></a>`;
+  const me = `<section class="me" id="moi">
+    <nav class="me-nav wrap"><a href="https://github.com/vidgame">${t.github}</a><a href="${t.otherLang.href}" hreflang="${t.otherLang.lang}" lang="${t.otherLang.lang}">${t.otherLang.label}</a></nav>
+    <div class="wrap me-words"><h1>${t.me.hello}</h1> <p>${t.me.line.replace(/\{(\w+)\}/g, (_, id) => chip(id as ProjectId))}</p></div>
+    <div class="wrap me-foot"><p>${t.me.how}</p><p class="now" id="now" hidden>${t.me.now} <a href="#map"></a><span lang="fr"></span></p><a class="btn" href="#map">${t.me.go}</a></div>
+    <figure class="work"><figcaption class="wrap"><strong>${t.me.commits(count.toLocaleString(lang), date(first, lang))}</strong></figcaption>
+      <div class="work-days" role="img" aria-label="${t.me.activity}">${work.map(({ day, parts }, i) =>
+        `<span style="--i:${i}" title="${date(day, lang)}${parts.map(([id, n]) => `, ${NAMES[id]} ${n}`).join("")}">${parts.map(([id, n]) => `<i class="${id}" style="height:${(100 * n / most).toFixed(2)}%"></i>`).join("")}</span>`).join("")}</div></figure>
+  </section>`;
+
   const body = `<a class="skip" href="#track">${t.skip}</a>
-  <header class="band" id="map">
-    <h1 class="wordmark">vidgame</h1>
-    <p class="band-intro">${t.intro}</p>
-    <nav class="band-nav"><a href="https://github.com/vidgame">${t.github}</a><a href="${t.otherLang.href}" hreflang="${t.otherLang.lang}" lang="${t.otherLang.lang}">${t.otherLang.label}</a></nav>
-  </header>
   <main>
+  ${me}
+  <header class="band" id="map">
+    <h2 class="wordmark">vidgame</h2>
+    <p class="band-intro">${t.intro}</p>
+  </header>
     <nav class="mosaic" id="mosaic" aria-label="${t.map.label}">${order.map(tile).join("")}</nav>
     <div class="legend"><span id="by">${t.map.by}</span>
       <div class="segments" id="metric" role="group" aria-labelledby="by">
@@ -176,7 +204,8 @@ export function render(lang: Lang): { head: string; body: string } {
     <p class="wrap small">${t.end.credits} ${t.letec.credit}</p>
     <div class="scale" aria-hidden="true">${order.map(id => `<i class="${id}" style="flex:${(100 * projects[id].bytes / total).toFixed(2)}"></i>`).join("")}</div></footer>
   <nav class="minimap" id="minimap" aria-label="${t.minimap}" hidden>${ORDER.map(id => `<a class="${id}" href="#${id}" title="${NAMES[id]}"><span class="sr">${NAMES[id]}</span></a>`).join("")}<a class="up" href="#map" aria-label="${t.back}">${t.backShort}</a></nav>
-  <script type="application/json" id="copy">${JSON.stringify({ lang, base, octet: t.octet, failed: t.letec.failed, speakers: t.voxline.speakers }).replace(/</g, "\\u003c")}</script>`;
+  <aside class="notice" id="notice" role="status" hidden><p>${t.news.since}</p><ul></ul><button type="button">${t.news.close}</button></aside>
+  <script type="application/json" id="copy">${JSON.stringify({ lang, base, names: NAMES, news: t.news, octet: t.octet, failed: t.letec.failed, speakers: t.voxline.speakers }).replace(/</g, "\\u003c")}</script>`;
 
   const url = `${SITE}${lang === "fr" ? "" : "en/"}`;
   const head = `<title>${esc(t.title)}</title>
@@ -193,11 +222,7 @@ export function render(lang: Lang): { head: string; body: string } {
 /** What each tile shows behind its name. LETEC+ and Voxline are drawn by the scripts. */
 function tileArt(id: ProjectId, order: ProjectId[], still: { x: number; y: number; w: number; h: number }[]): string {
   if (id === "track") {
-    // The bench press of Track's demo data: 72 workouts, best estimated performance of each.
-    const values = json("../data/bench.json") as number[];
-    const low = Math.min(...values), high = Math.max(...values);
-    const points = values.map((v, i) => [i / (values.length - 1) * 1000, 960 - (v - low) / (high - low) * 860]);
-    return `<svg viewBox="0 0 1000 1000" preserveAspectRatio="none"><path pathLength="1" d="${curve(points)}"/></svg>`;
+    return `<svg viewBox="0 0 1000 1000" preserveAspectRatio="none"><path pathLength="1" d="${curve(sessions.map((_, i) => spot(i).map(v => v * 1000)))}"/></svg>`;
   }
   if (id === "octet") {
     return `<span class="mini">${order.map((other, i) =>

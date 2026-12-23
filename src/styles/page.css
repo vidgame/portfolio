@@ -2,7 +2,7 @@
    Each project's own demo is styled in demos.css. */
 :root {
   --white: #fff; --ink: #0b0f16;
-  --silver: #d3d7de; --crimson: #e0123c;
+  --silver: #d3d7de; --night: #09090b; --zinc: #2e2e33; --track: #06b6d4; /* Track's own: its icon, its background, its accent */
   --yellow: #fc0; --navy: #1b2745;
   --lime: #b8ed80; --cyan: #74cedb;
   --periwinkle: #aebdff; --deep: #18244f;
@@ -12,7 +12,7 @@
   color-scheme: light;
 }
 /* One pair of colours per project. --line is the colour of its curve or its line on the strip map. */
-.track { --bg: var(--silver); --fg: var(--ink); --line: var(--crimson); }
+.track { --bg: var(--silver); --fg: var(--night); --line: var(--track); }
 .letec { --bg: var(--yellow); --fg: var(--navy); --line: var(--yellow); }
 .voxline { --bg: var(--ink); --fg: #eef1f6; --line: var(--ink); }
 .octet { --bg: var(--periwinkle); --fg: var(--deep); --line: var(--periwinkle); }
@@ -36,22 +36,47 @@ button { cursor: pointer; }
 .small { font-size: 15px; line-height: 1.5; }
 .small:not(.end *) { opacity: .86; }
 
-/* ---------- the top of the page ---------- */
-.band { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; column-gap: clamp(20px, 3vw, 56px); padding: 22px var(--pad) 0; position: relative; z-index: 2; pointer-events: none; }
+/* ---------- who makes them ---------- */
+.me { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto auto; align-items: center; }
+.me-nav { display: flex; justify-content: flex-end; gap: 22px; padding-top: 22px; font-weight: 600; }
+.me-nav a { text-underline-offset: 5px; text-decoration-thickness: 2px; }
+.me-words { padding-block: clamp(20px, 3vw, 44px); font: 800 clamp(34px, min(5.2vw, 8.9svh), 104px)/1.16 var(--title); font-stretch: 92%; letter-spacing: -.012em; text-wrap: balance; }
+.me-words > * { font: inherit; }
+.me-words h1 { font-weight: 900; }
+.chip { display: inline-block; background: var(--bg); color: var(--fg); padding: 0 .16em; line-height: 1.02; text-decoration: none; white-space: nowrap; box-shadow: inset 0 0 0 0 var(--fg); transition: box-shadow .2s; }
+.chip span { display: inline-block; }
+.chip:hover { box-shadow: inset 0 -.09em 0 0 var(--fg); }
+.chip:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+.me-foot { display: flex; flex-wrap: wrap; align-items: end; gap: 18px clamp(28px, 5vw, 90px); }
+.me-foot p { max-width: 44ch; }
+.me-foot .btn { margin-left: auto; }
+.now a { font-weight: 600; text-underline-offset: 4px; }
+.now span { display: block; max-width: 44ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* One column a day. Pointing at a project in the sentence above leaves only its days. */
+.work { padding-top: clamp(20px, 3vw, 44px); }
+.work figcaption { padding-bottom: 6px; }
+.work-days { display: flex; align-items: end; gap: 2px; height: clamp(100px, 19svh, 230px); border-bottom: 4px solid var(--ink); }
+.work-days span { flex: 1; height: 100%; display: flex; flex-direction: column-reverse; transform-origin: bottom; animation: rise .7s calc(var(--i) * 12ms) cubic-bezier(.2, .8, .2, 1) backwards; }
+.work-days i { background: var(--line); min-height: 3px; transition: opacity .2s; }
+@keyframes rise { from { transform: scaleY(0); } }
+.me:has(.chip.track:hover) .work-days i:not(.track), .me:has(.chip.letec:hover) .work-days i:not(.letec),
+.me:has(.chip.voxline:hover) .work-days i:not(.voxline), .me:has(.chip.octet:hover) .work-days i:not(.octet) { opacity: .13; }
+
+/* ---------- the map ---------- */
+.band { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: clamp(20px, 3vw, 56px); padding: 22px var(--pad) 0; position: relative; z-index: 2; pointer-events: none; }
 .band > * { pointer-events: auto; }
 /* The word stands on the map: the tail of its g hangs over the first tile. */
 /* --word: size of the word at the top; its g hangs .25em below the line, over the tiles of the first row. */
 .band, .mosaic { --word: clamp(52px, 8.2vw, 148px); }
 .wordmark { font: 900 var(--word)/.8 var(--title); font-stretch: 150%; letter-spacing: -.005em; margin-left: -.03em; padding-top: .12em; margin-bottom: -.122em; pointer-events: none; }
 .band-intro { max-width: 34ch; padding-bottom: 14px; font-weight: 500; line-height: 1.4; text-wrap: balance; }
-.band-nav { display: flex; gap: 22px; padding-bottom: 14px; font-weight: 600; }
-.band-nav a { text-underline-offset: 5px; text-decoration-thickness: 2px; }
 
-.mosaic { position: relative; height: max(440px, calc(100svh - var(--word) - 96px)); overflow: clip; background: var(--silver); }
+.mosaic { position: relative; height: max(440px, calc(100svh - var(--word) - 66px)); overflow: clip; background: var(--silver); }
 .tile { position: absolute; display: block; overflow: clip; container-type: size; background: var(--bg); color: var(--fg); text-decoration: none; }
-.tile:focus-visible { outline: 5px solid var(--crimson); outline-offset: -5px; z-index: 2; }
+.tile:focus-visible { outline: 5px solid var(--fg); outline-offset: -5px; z-index: 2; }
 .tile-art, .tile-art > canvas, .tile-art > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .tile-top { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; gap: 16px; padding: clamp(10px, 3cqw, 22px); font-weight: 600; line-height: 1.25; }
+.tile-news { display: block; font-weight: 400; }
 .tile-size { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .tile-name { position: absolute; left: 0; bottom: 0; white-space: nowrap; font: 900 calc(92cqw / 5.4)/.8 var(--title); font-stretch: 150%; padding: 0 3cqw 0; }
 @container (width < 330px) { .tile-tag { display: none; } }
@@ -59,10 +84,11 @@ button { cursor: pointer; }
 @container (width < 80px) { .tile-top { padding-inline: 8px; font-size: 13px; } .tile .tile-size { white-space: normal; overflow-wrap: normal; } }
 @container (height < 74px) { .tile-top { display: none; } }
 .tile.top .tile-top { padding-top: calc(var(--word) * .25 + 9px); }
-.tile.letec canvas { mask: linear-gradient(transparent 38px, #000 74px); }
+.net-sheets { position: absolute; inset: 0; overflow: clip; }
+.net-sheets canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .tile.track svg { top: 44px; height: calc(100% - 44px); }
 .tile.track.top svg { top: calc(var(--word) * .25 + 50px); height: calc(100% - var(--word) * .25 - 50px); }
-.tile.track path { fill: none; stroke: var(--crimson); stroke-width: 9px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.tile.track path { fill: none; stroke: var(--track); stroke-width: 10px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .drawing .tile.track svg { top: 44px; height: calc(100% - 44px); }
 .tile.track.top svg { top: calc(var(--word) * .25 + 50px); height: calc(100% - var(--word) * .25 - 50px); }
 .tile.track path { stroke-dasharray: 1; animation: draw 1.5s .25s cubic-bezier(.5, 0, .2, 1) backwards; }
@@ -83,16 +109,24 @@ button { cursor: pointer; }
 
 /* ---------- a project ---------- */
 .world { container-type: inline-size; background: var(--bg); color: var(--fg); padding-bottom: clamp(56px, 7vw, 120px); outline: none; }
+.world.track { padding-bottom: 0; }
 .world-head { background: var(--bg); padding-top: clamp(40px, 6vw, 104px); }
 .fit { font: 900 calc((min(100cqw, 1800px) - 2 * var(--pad)) / var(--wide))/.8 var(--title); font-stretch: 150%; white-space: nowrap; padding-top: .12em; margin-left: var(--wide-left); }
-.intro { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 28px clamp(28px, 6vw, 110px); padding-top: clamp(8px, 1.4vw, 28px); padding-bottom: clamp(48px, 6vw, 100px); }
+.intro { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto 1fr; gap: 28px clamp(28px, 6vw, 110px); padding-top: clamp(8px, 1.4vw, 28px); padding-bottom: clamp(48px, 6vw, 100px); }
 .lead { font: 650 clamp(27px, 3.15vw, 52px)/1.12 var(--title); font-stretch: 88%; text-wrap: balance; max-width: 22em; }
-.about { display: grid; gap: 14px; align-content: start; max-width: 60ch; }
+.about { grid-row: span 2; display: grid; gap: 14px; align-content: start; max-width: 60ch; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
 .btn { display: inline-block; border: 2px solid var(--fg, var(--ink)); background: var(--fg, var(--ink)); color: var(--bg, var(--white)); padding: 11px 20px; font: 700 17px/1.2 var(--title); font-stretch: 100%; text-decoration: none; transition: font-stretch .25s; }
 .btn.line { background: none; color: inherit; }
 .btn:hover { background: var(--bg, var(--white)); color: var(--fg, var(--ink)); }
 .btn.line:hover { background: var(--fg, var(--ink)); color: var(--bg, var(--white)); }
+.news { grid-column: 1; }
+.news h3 { font: 700 18px/1.3 var(--title); font-stretch: 95%; margin-bottom: 8px; }
+.news a { display: grid; grid-template-columns: 9.4em minmax(0, 1fr); gap: 0 16px; padding: 5px 0; font-size: 16px; line-height: 1.45; text-decoration: none; max-width: 46em; }
+.news a:hover span { text-decoration: underline; text-underline-offset: 4px; }
+.news time { opacity: .86; }
+.news .new time { opacity: 1; font-weight: 700; }
+.news .new time::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: currentColor; }
 .soon { font: 650 21px/1.3 var(--title); font-stretch: 95%; color: var(--lime); }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 26px clamp(20px, 3vw, 48px); padding-top: clamp(48px, 6vw, 96px); }
 .facts dt { font-size: 15px; opacity: .86; }
@@ -111,7 +145,7 @@ figcaption, .demo-label { font-size: 16px; line-height: 1.45; }
 .strip thead td { width: auto; }
 .strip thead th { height: 128px; vertical-align: bottom; }
 .strip thead a { display: block; width: 34px; margin: 0 auto; padding: 12px 0; min-height: 96px; writing-mode: vertical-rl; rotate: 180deg; background: var(--line); color: var(--on, var(--ink)); font: 800 17px/34px var(--title); font-stretch: 90%; text-decoration: none; text-align: left; }
-.strip .track, .strip .voxline { --on: var(--white); }
+.strip .voxline { --on: var(--white); }
 .strip .octet { --on: var(--deep); }
 .strip tbody td { height: 84px; }
 .strip td.on, .strip td.to { background: linear-gradient(var(--line), var(--line)) no-repeat center / 12px 100%; }
@@ -131,10 +165,20 @@ figcaption, .demo-label { font-size: 16px; line-height: 1.45; }
 .scale { display: flex; height: 28px; }
 .scale i { background: var(--bg); }
 
+/* What has changed since the visitor last came. */
+.notice { position: fixed; left: max(14px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom)); z-index: 21; display: grid; grid-template-columns: 1fr auto; gap: 10px 24px; width: min(400px, calc(100vw - 28px)); padding: 14px 16px 16px; background: var(--white); box-shadow: 0 0 0 1px rgb(11 15 22 / .25), 0 14px 40px -10px rgb(11 15 22 / .5); animation: arrive .45s cubic-bezier(.2, .8, .2, 1); }
+.notice p { font-weight: 600; }
+.notice button { border: 0; background: none; padding: 0; font-size: 16px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.notice ul { grid-column: 1 / -1; display: grid; gap: 4px; }
+.notice li a { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 7px 12px 8px; background: var(--bg); color: var(--fg); text-decoration: none; }
+.notice li a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.notice strong { font: 850 20px/1.2 var(--title); }
+@keyframes arrive { from { transform: translateY(24px); opacity: 0; } }
+
 /* The four worlds, always at hand once the map has scrolled away. */
 .minimap { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); z-index: 20; display: flex; background: var(--white); padding: 4px; box-shadow: 0 0 0 1px rgb(11 15 22 / .25), 0 10px 30px -8px rgb(11 15 22 / .45); }
 .minimap a { width: 42px; height: 32px; background: var(--bg); }
-.minimap a:hover, .minimap a[aria-current] { box-shadow: inset 0 0 0 4px var(--crimson); }
+.minimap a:hover, .minimap a[aria-current] { box-shadow: inset 0 0 0 4px var(--fg); }
 .minimap a:focus-visible { outline-color: var(--ink); z-index: 1; }
 .minimap .up { width: auto; padding: 0 10px 0 13px; background: none; font-size: 16px; font-weight: 600; line-height: 32px; text-decoration: none; color: var(--ink); }
 .minimap .up:hover { box-shadow: none; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
@@ -146,19 +190,19 @@ figcaption, .demo-label { font-size: 16px; line-height: 1.45; }
 
 @media (max-width: 1080px) {
   .band { grid-template-columns: 1fr auto; }
-  .band-intro { grid-row: 2; grid-column: 1 / -1; grid-row: 1; max-width: none; padding-right: 180px; padding-bottom: 16px; }
+  .band-intro { grid-row: 2; grid-column: 1 / -1; grid-row: 1; max-width: none; padding-bottom: 16px; }
   .band, .mosaic { --word: clamp(46px, 12.4vw, 130px); }
   .wordmark { grid-row: 2; grid-column: 1 / -1; }
-  .band-nav { position: absolute; right: var(--pad); top: 22px; }
-  .mosaic { height: max(440px, calc(100svh - 12.4vw - 190px)); }
+    .mosaic { height: max(440px, calc(100svh - 12.4vw - 190px)); }
   .shared .wrap, .intro, .end-grid { grid-template-columns: minmax(0, 1fr); }
   .shared-head { position: static; }
+  .about, .news { grid-row: auto; }
+  .me-words { font-size: min(7.7vw, 8.9svh); }
 }
 @media (max-width: 640px) {
   body { font-size: 17px; }
   .band { padding-top: 14px; }
-  .band-nav { position: static; grid-row: 1; grid-column: 1 / -1; justify-content: space-between; padding-bottom: 10px; }
-  .band-intro { grid-row: 2; padding: 0 0 14px; }
+    .band-intro { grid-row: 2; padding: 0 0 14px; }
   .band, .mosaic { --word: 17.2vw; }
   .wordmark { grid-row: 3; font-stretch: 104%; }
   .mosaic { height: max(430px, calc(100svh - 17vw - 200px)); }
@@ -177,6 +221,12 @@ figcaption, .demo-label { font-size: 16px; line-height: 1.45; }
   .strip tbody strong { font-size: 18px; }
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .facts dd { font-size: 18px; }
+  .me-words { font-size: clamp(32px, 10.2vw, 60px); font-stretch: 84%; }
+  .me-foot .btn { margin-left: 0; }
+  .now span { max-width: calc(100vw - 2 * var(--pad)); }
+  .work-days { gap: 1px; height: 116px; }
+  .news a { grid-template-columns: minmax(0, 1fr); padding: 7px 0; }
+  .notice { bottom: max(70px, env(safe-area-inset-bottom)); }
   .minimap { right: 50%; translate: 50% 0; }
   .minimap a { width: 46px; height: 36px; }
   .minimap .up { line-height: 36px; }

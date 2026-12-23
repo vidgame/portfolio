@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { inset, sessions, spot } from "./bench.ts";
+import { worthTelling, type Commit } from "./changes.ts";
 import { estimatedOneRepMax, loadFor, platesFor } from "./e1rm.ts";
-import { brusselsMinute, edges, parse, positions } from "./network.ts";
+import { brusselsMinute, edges, pace, parse, positions } from "./network.ts";
 import { bytes, entries, largest, layout, unpack } from "./treemap.ts";
 
 test("layout: every box has the area of its size, and they tile the whole surface", () => {
@@ -86,4 +88,34 @@ test("network: a vehicle is between the right stops, before and after midnight",
 test("the clock is the one of Brussels", () => {
   assert.equal(brusselsMinute(new Date("2026-12-23T09:30:00Z")), 630);
   assert.equal(brusselsMinute(new Date("2026-07-01T22:15:00Z")), 15);
+});
+
+test("the empty hours of the night go by quickly, the rest of the day at its own pace", () => {
+  assert.equal(pace(1.6, 800), 1.6);
+  assert.equal(pace(1.6, 60), 1.6);
+  assert.ok(pace(1.6, 0) > 15);
+  assert.ok(pace(1.6, 30) < pace(1.6, 5));
+});
+
+test("bench press: 72 workouts, the best set of each, and every point on the chart", () => {
+  assert.equal(sessions.length, 72);
+  const last = sessions.at(-1)!;
+  assert.deepEqual([last.date, last.max, last.sets[last.best]], ["2026-12-16", 97.5, [75, 9]]);
+  let highest = 0;
+  for (const { max, record } of sessions) { assert.equal(record, max > highest); highest = Math.max(highest, max); }
+  sessions.forEach((session, i) => {
+    const [x, y] = spot(i);
+    assert.ok(inset(x) > 0 && inset(x) < 1 && y > 0 && y < 1);
+    const loaded = platesFor(session.sets[session.best][0]).reduce((a, b) => a + b, 0) * 2 + 20;
+    assert.equal(loaded, session.sets[session.best][0]);
+  });
+});
+
+test("latest changes: merges and robots are left out, only the title is kept", () => {
+  const commit = (sha: string, message: string, parents: number, type = "User", name = "vidgame"): Commit =>
+    ({ sha: sha.repeat(40), commit: { message, author: { date: "2026-12-23T14:19:06Z", name } }, author: { type }, parents: new Array(parents).fill({}) });
+  assert.deepEqual(worthTelling([
+    commit("a", "Merge pull request #1", 2), commit("b", "Version 1.0.1\n\nDetails", 1), commit("c", "Bump vite", 1, "Bot"), commit("d", "Bump three", 1, "User", "dependabot[bot]"),
+    { ...commit("e", "First", 0), author: null },
+  ]).map(({ sha, text }) => [sha, text]), [["bbbbbbb", "Version 1.0.1"], ["eeeeeee", "First"]]);
 });

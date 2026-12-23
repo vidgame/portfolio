@@ -91,3 +91,9 @@ export function brusselsMinute(now = new Date()): number {
   const value = (type: string) => Number(parts.find(p => p.type === type)?.value);
   return value("hour") * 60 + value("minute");
 }
+
+/**
+ * Minutes of timetable per second of animation. At night almost nothing runs: the hours go by faster until the first
+ * buses, or the map would look frozen.
+ */
+export const pace = (day: number, vehicles: number) => day * (1 + 11 * Math.max(0, 1 - vehicles / 60));

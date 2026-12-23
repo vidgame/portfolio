@@ -20,6 +20,8 @@ export interface Copy {
   title: string;
   description: string;
   skip: string;
+  me: { hello: string; /** Each project's name goes where its id is written between braces. */ line: string; how: string; go: string; commits: (n: string, since: string) => string; activity: string; now: string };
+  news: { title: string; changed: string; since: string; one: string; many: string; close: string };
   intro: string;
   github: string;
   otherLang: { label: string; href: string; lang: Lang };
@@ -30,7 +32,7 @@ export interface Copy {
   facts: { version: string; runsOn: string; writtenIn: string; tests: string; license: string; };
   code: string;
   projects: Record<ProjectId, ProjectCopy>;
-  track: { apk: string; web: string; labTitle: string; labText: string; load: string; reps: string; rir: string; result: string; table: string; barLabel: string; shots: string; shotAlts: string[] };
+  track: { apk: string; web: string; benchTitle: string; benchText: string[]; estimated: string; record: string; dayLabel: string; barAlt: string; screens: [string, string][]; screensLabel: string; screensNote: string };
   letec: { apk: string; web: string; mapLabel: string; running: string; time: string; play: string; pause: string; region: string; places: string; loading: string; failed: string; day: string; credit: string; unofficial: string; screens: [string, string][]; screensLabel: string; screensNote: string };
   voxline: { soon: string; released: string; play: string; pause: string; timeline: string; language: string; original: string; english: string; both: string; speakers: [string, string]; hint: string; shot: string; shotAlt: string };
   octet: { demo: string; back: string; map: string; list: string; files: string; root: string; other: string; items: [string, string]; name: string; size: string; share: string; copy: string; copied: string; select: string };
@@ -43,7 +45,16 @@ export const fr: Copy = {
   title: "vidgame, des apps pour Android, Windows et le web",
   description: "Le portfolio de vidgame : Track, LETEC+, Voxline et Octet, quatre apps présentées sur une carte de leur propre code.",
   skip: "Aller aux projets",
-  intro: "Développeur étudiant, je transforme mes idées en apps pour Android, Windows et le web.",
+  me: {
+    hello: "Salut, moi c’est vidgame.",
+    line: "Je fais des apps : {track} pour la salle, {letec} pour le bus, {voxline} pour les vidéos, {octet} pour le disque plein.",
+    how: "Sur Android, Windows et le web, en Kotlin, Rust, TypeScript, C# ou Python. Toutes marchent hors ligne et sans compte.",
+    go: "Voir la carte des projets",
+    commits: (n, since) => `${n} commits depuis le ${since}`, activity: "Commits par jour, un bloc de couleur par projet",
+    now: "Dernière modification :",
+  },
+  news: { title: "Dernières modifications", changed: "Modifié #", since: "Depuis votre dernière visite", one: "1 modification", many: "# modifications", close: "Fermer" },
+  intro: "Mes quatre projets, dessinés à l’échelle de leur code. Cliquez sur une tuile pour y entrer.",
   github: "GitHub",
   otherLang: { label: "English", href: "en/", lang: "en" },
   map: {
@@ -94,12 +105,18 @@ export const fr: Copy = {
   },
   track: {
     apk: "Télécharger l’APK", web: "Ouvrir la version web",
-    labTitle: "Chargez la barre",
-    labText: "Track compare des séries différentes grâce au 1RM estimé : la charge que vous pourriez soulever une seule fois.",
-    load: "Charge", reps: "Répétitions", rir: "Encore possibles", result: "1RM estimé", table: "Ce que cela donne pour",
-    barLabel: "Barre chargée à",
-    shots: "Track dans le navigateur, avec des données de démonstration.",
-    shotAlts: ["Accueil de Track : progression sur 30 jours et liste d’exercices", "Fiche du développé couché : courbe de progression et historique", "Records : niveau, points et objectifs", "Track sur ordinateur : liste d’exercices, courbe et historique du développé couché"],
+    benchTitle: "72 séances de développé couché",
+    benchText: [
+      "Parcourez la courbe : la barre se charge comme ce jour-là.",
+      "Track garde la meilleure série de chaque séance et estime ce qu’elle vaut sur une seule répétition. 75 kg soulevés 9 fois et 80 kg soulevés 6 fois deviennent enfin comparables. Ce sont les données de démonstration de l’app.",
+    ],
+    estimated: "estimés sur une répétition", record: "nouveau record", dayLabel: "Séance", barAlt: "Barre chargée de disques noirs",
+    screens: [
+      ["L’accueil", "Accueil de Track sur téléphone : progression sur 30 jours et liste d’exercices"],
+      ["Le même exercice, sur grand écran", "Track sur ordinateur : liste d’exercices, courbe et historique du développé couché"],
+      ["Les records", "Records sur téléphone : niveau, points et objectifs"],
+    ],
+    screensLabel: "Écrans de Track", screensNote: "Track dans le navigateur, avec des données de démonstration.",
   },
   letec: {
     apk: "Télécharger l’APK", web: "Ouvrir le site",
@@ -160,7 +177,16 @@ export const en: Copy = {
   title: "vidgame, apps for Android, Windows and the web",
   description: "The portfolio of vidgame: Track, LETEC+, Voxline and Octet, four apps shown on a map of their own code.",
   skip: "Skip to the projects",
-  intro: "I’m a student developer, and I turn my ideas into apps for Android, Windows and the web.",
+  me: {
+    hello: "Hi, I’m vidgame.",
+    line: "I make apps: {track} for the gym, {letec} for the bus, {voxline} for videos, {octet} for the full disk.",
+    how: "For Android, Windows and the web, in Kotlin, Rust, TypeScript, C# or Python. All of them work offline and without an account.",
+    go: "See the map of the projects",
+    commits: (n, since) => `${n} commits since ${since}`, activity: "Commits per day, one block of colour per project",
+    now: "Latest change:",
+  },
+  news: { title: "Latest changes", changed: "Changed #", since: "Since your last visit", one: "1 change", many: "# changes", close: "Close" },
+  intro: "My four projects, drawn to the scale of their code. Click a tile to step in.",
   github: "GitHub",
   otherLang: { label: "Français", href: "../", lang: "fr" },
   map: {
@@ -211,12 +237,18 @@ export const en: Copy = {
   },
   track: {
     apk: "Download the APK", web: "Open the web version",
-    labTitle: "Load the bar",
-    labText: "Track compares different sets through the estimated 1RM: the load you could lift just once.",
-    load: "Load", reps: "Reps", rir: "Reps left in the tank", result: "Estimated 1RM", table: "What that means for",
-    barLabel: "Bar loaded to",
-    shots: "Track in the browser, with demo data. The app is in French; English is in beta on Android.",
-    shotAlts: ["Track home screen: 30-day progress and exercise list", "Bench press page: progress curve and history", "Records: level, points and goals", "Track on a computer: exercise list, bench press curve and history"],
+    benchTitle: "72 bench press workouts",
+    benchText: [
+      "Move along the curve: the bar is loaded as it was that day.",
+      "Track keeps the best set of each workout and estimates what it is worth for a single rep. 75 kg lifted 9 times and 80 kg lifted 6 times can finally be compared. This is the app’s demo data.",
+    ],
+    estimated: "estimated for a single rep", record: "new record", dayLabel: "Workout", barAlt: "Bar loaded with black plates",
+    screens: [
+      ["The home screen", "Track’s home screen on a phone: progress over 30 days and list of exercises"],
+      ["The same exercise, on a large screen", "Track on a computer: list of exercises, chart and history of the bench press"],
+      ["The records", "Records on a phone: level, points and goals"],
+    ],
+    screensLabel: "Screens of Track", screensNote: "Track in the browser, with demo data. The app is in French; English is in beta on Android.",
   },
   letec: {
     apk: "Download the APK", web: "Open the website",

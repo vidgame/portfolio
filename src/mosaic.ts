@@ -76,8 +76,14 @@ export function startMosaic(): void {
   if (calm.matches) go(0); else {
     const whole = layout([1, 1e-9, 1e-9, 1e-9], mosaic.clientWidth, mosaic.clientHeight);
     tiles.forEach((tile, i) => place(tile, whole[i]));
-    mosaic.classList.add("drawing");
-    go(1300);
+    // The map is below the presentation: it is cut when it comes into view.
+    const arrival = new IntersectionObserver(seen => {
+      if (!seen.at(-1)!.isIntersecting) return;
+      arrival.disconnect();
+      mosaic.classList.add("drawing");
+      go(1300);
+    }, { threshold: .3 });
+    arrival.observe(mosaic);
   }
   let width = mosaic.clientWidth, height = mosaic.clientHeight;
   new ResizeObserver(() => {
@@ -92,12 +98,13 @@ export function startMosaic(): void {
   let wakeNetwork = () => {};
   const idle = window.requestIdleCallback ?? ((run: () => void) => setTimeout(run, 400));
   idle(() => void import("./netview.ts").then(async ({ NetView, network }) => {
-    const { brusselsMinute } = await import("./lib/network.ts");
-    const view = new NetView(byId<HTMLCanvasElement>("tile-letec"), await network(), { labels: false, dots: 1.5, cover: true });
-    let minute = brusselsMinute();
-    const draw = () => view.draw(minute);
+    const { brusselsMinute, pace } = await import("./lib/network.ts");
+    const view = new NetView(byId<HTMLCanvasElement>("tile-letec"), await network(), { labels: false, dots: 1.5, cover: true, fade: w => w < 330 ? [38, 74, 0] : [70, 108, 0] });
+    let minute = brusselsMinute(), vehicles = 0;
+    const draw = () => { vehicles = view.draw(minute); };
     draw();
-    wakeNetwork = animate(view.canvas, seconds => { minute = (minute + seconds * .75) % 1440; draw(); }, () => alive);
+    wakeNetwork = animate(view.canvas, seconds => { minute = (minute + seconds * pace(.75, vehicles)) % 1440; draw(); }, () => alive);
+    view.onpicture = () => { if (!alive) draw(); };
     new ResizeObserver(() => { if (!alive) draw(); }).observe(view.canvas);
   }).catch(() => { /* the tile stays plain; the project's own section says what happened */ }));
 
@@ -117,22 +124,26 @@ export function startMosaic(): void {
   label();
   freeze.addEventListener("click", () => { alive = !alive; label(); wakeVoice(); wakeNetwork(); });
 
+  /** A plain click on a project's name anywhere opens it the same way. */
+  const open = (el: HTMLElement, name: HTMLElement) => el.addEventListener("click", event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || !document.startViewTransition || calm.matches) return;
+    event.preventDefault();
+    grow(el, name);
+  });
+  for (const chip of document.querySelectorAll<HTMLElement>(".chip")) open(chip, chip.querySelector("span")!);
+
   for (const tile of tiles) {
     const lift = (over: boolean) => () => { tile.over = over; wake(); };
     tile.el.addEventListener("pointerenter", event => { if (event.pointerType === "mouse") lift(true)(); });
     tile.el.addEventListener("pointerleave", lift(false));
     tile.el.addEventListener("focus", () => { if (tile.el.matches(":focus-visible")) lift(true)(); });
     tile.el.addEventListener("blur", lift(false));
-    tile.el.addEventListener("click", event => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || !document.startViewTransition || calm.matches) return;
-      event.preventDefault();
-      grow(tile);
-    });
+    open(tile.el, tile.name);
   }
 }
 
 /** The tile and its name become the heading of the project. */
-function grow({ el, name }: Tile): void {
+function grow(el: HTMLElement, name: HTMLElement): void {
   const world = byId(el.dataset.id!), head = world.querySelector<HTMLElement>(".world-head")!, title = world.querySelector<HTMLElement>(".fit")!;
   el.classList.add("growing");
   el.style.viewTransitionName = "world";
