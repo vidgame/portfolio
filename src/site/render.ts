@@ -2,7 +2,7 @@
 // complete before any script, and the scripts only add what moves.
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-import { inset, sessions, spot, START } from "../lib/bench.ts";
+import { inset, sessions, spot } from "../lib/bench.ts";
 import { ink } from "../lib/fit.ts";
 import { layout } from "../lib/treemap.ts";
 import { en, fr, type Copy, type Lang, type ProjectId } from "./copy.ts";
@@ -48,13 +48,13 @@ export function render(lang: Lang): { head: string; body: string } {
 
   const order = [...ORDER].sort((a, b) => projects[b].bytes - projects[a].bytes);
   // Without scripts the map is still right: the boxes in percent, for a landscape screen.
-  const still = layout(order.map(id => projects[id].bytes), 200, 100);
+  const boxes = layout(order.map(id => projects[id].bytes), 200, 100);
 
   const tile = (id: ProjectId, i: number) => {
-    const p = projects[id], box = still[i];
+    const p = projects[id], box = boxes[i];
     return `<a class="tile ${id}${box.y ? "" : " top"}" href="#${id}" data-id="${id}" data-word="${NAMES[id]}" data-bytes="${p.bytes}" data-commits="${p.commits}"
       style="left:${box.x / 2}%;top:${box.y}%;width:${box.w / 2}%;height:${box.h}%">
-      <span class="tile-art" aria-hidden="true">${tileArt(id, order, still)}</span>
+      <span class="tile-art" aria-hidden="true">${tileArt(id, order, boxes)}</span>
       <span class="tile-top"><span class="tile-tag">${t.projects[id].tag}<span class="tile-news"></span></span>
         <span class="tile-size" data-bytes-text="${megabytes(p.bytes, lang)}" data-commits-text="${t.map.commitsUnit(p.commits)}">${megabytes(p.bytes, lang)}</span></span>
       <span class="tile-name">${NAMES[id]}</span></a>`;
@@ -77,10 +77,10 @@ export function render(lang: Lang): { head: string; body: string } {
     return `<div class="news" data-project="${id}" data-repo="${p.repo}"><h3>${t.news.title}</h3><ul>${p.news.map(change =>
       `<li data-sha="${change.sha}"><a href="https://github.com/${p.repo}/commit/${change.sha}"><time datetime="${change.date}">${date(change.date.slice(0, 10), lang)}</time> <span lang="fr">${esc(change.text)}</span></a></li>`).join("")}</ul></div>`;
   };
-  const screens = (id: "track" | "letec", names: [file: string, w: number, h: number][]) => {
+  const screens = (id: "letec", names: [file: string, w: number, h: number][]) => {
     const { screens, screensLabel, screensNote } = t[id];
     return `<div class="phones wrap" role="group" aria-label="${screensLabel}" tabindex="0">${screens.map(([title, alt], i) =>
-      `<figure${names[i][1] > names[i][2] ? ' class="wide"' : ""}><figcaption>${title}</figcaption>${img(names[i][0], alt, names[i][1], names[i][2])}</figure>`).join("")}</div>
+      `<figure><figcaption>${title}</figcaption>${img(names[i][0], alt, names[i][1], names[i][2])}</figure>`).join("")}</div>
     <p class="wrap small phones-note">${screensNote}</p>`;
   };
 
@@ -94,24 +94,39 @@ export function render(lang: Lang): { head: string; body: string } {
   };
   const github = (id: ProjectId) => `https://github.com/${projects[id].repo}`;
 
-  const points = sessions.map((_, i) => { const [x, y] = spot(i); return [inset(x) * 1000, y * 1000]; });
-  const edge = `M-10 ${points[0][1].toFixed(1)}H${START * 1000}${curve(points).replace(/^M[^A-Z]*/, "")}H1010`, area = `${edge}V1001H-10Z`;
-  const track = world("track",
-    button(`${github("track")}/releases/latest`, t.track.apk) + button("https://vidgame.github.io/Track/", t.track.web, " line") + button(github("track"), t.code, " line"),
-    `<div class="bench" id="bench">
-      <div class="bench-chart">
-        <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="bench-glow" x2="0" y2="1"><stop stop-color="#06b6d4" stop-opacity=".34"/><stop offset=".8" stop-color="#06b6d4" stop-opacity="0"/></linearGradient></defs><path class="area" d="${area}"/><path class="glow" d="${area}"/><path class="edge" d="${edge}"/></svg>
-        <i class="bench-mark" id="bench-mark" aria-hidden="true"></i>
-        <input type="range" id="bench-day" min="0" max="${sessions.length - 1}" value="${sessions.length - 1}" aria-label="${t.track.dayLabel}">
-        <div class="wrap bench-read"><p class="bench-date" id="bench-date" data-record="${t.track.record}"></p>
-          <p class="bench-max"><output id="bench-max" for="bench-day"></output> <span>${t.track.estimated}</span></p><p class="bench-sets" id="bench-sets"></p></div>
-      </div>
-      <div class="night">
-        <div class="bench-bar">${img("track-bar.webp", t.track.barAlt, 1440, 520)}<canvas id="bench-canvas" aria-hidden="true"></canvas></div>
-        <div class="wrap bench-text"><h3>${t.track.benchTitle}</h3><div><p class="bench-live">${t.track.benchText[0]}</p><p>${t.track.benchText[1]}</p></div></div>
-        ${screens("track", [["track-phone-home.webp", 620, 1342], ["track-desk.webp", 2000, 1250], ["track-phone-rec.webp", 620, 1342]])}
-        ${facts("track")}
-      </div></div>`);
+  // ---- Track: a scene, then the screens of the app, in the world of its own film
+  const points = sessions.map((_, i) => { const [x, y] = spot(i); return [inset(x) * 1000, y * 1000]; }), line = curve(points);
+  const still = (name: string, alt: string) => `<picture><source media="(max-aspect-ratio: 9/10)" srcset="${base}img/track-${name}-tall.webp" width="780" height="1688">${img(`track-${name}.webp`, alt, 1920, 1200)}</picture>`;
+  const tones = ["cyan", "violet", "orange", "cyan", "white"], files = ["chart", "records", "timer", "home", "desk"];
+  const signal = `<svg viewBox="0 0 52 14" aria-hidden="true"><path d="M0 14 14 0v14zM19 5a12 12 0 0 1 16 0l-8 9zM41 2h2V0h4v2h2v12h-8z"/></svg>`;
+  const track = `<section class="world track" id="track" aria-label="${NAMES.track}">
+    <div class="stage" id="stage"><div class="stage-pin">
+      <canvas id="stage-canvas" aria-hidden="true"></canvas>
+      <div class="act act-plate">${still("plate", t.track.stills[0])}
+        <div class="wrap act-words"><h2><span class="sr">${NAMES.track}. </span>${t.track.first}</h2><p>${t.projects.track.lead}</p>
+          <div class="actions">${button(`${github("track")}/releases/latest`, t.track.apk)}${button("https://vidgame.github.io/Track/", t.track.web, " line")}</div>
+          <a class="film-open" id="film-open" href="${base}video/track-${lang}.mp4">${t.track.film}</a></div></div>
+      <div class="act act-bar">${still("bar", t.track.stills[1])}
+        <div class="curve"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><path d="${line}"/></svg>
+          <svg class="curve-lit" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">${`<path d="${line}"/>`.repeat(6)}</svg>
+          <i id="stage-mark" aria-hidden="true"></i>
+          <input type="range" id="stage-day" min="0" max="${sessions.length - 1}" value="${sessions.length - 1}" aria-label="${t.track.dayLabel}"></div>
+        <div class="wrap read"><h3>${t.track.second}</h3><p class="read-date" id="stage-date" data-record="${t.track.record}"></p>
+          <p class="read-max"><output id="stage-max" for="stage-day"></output> <span>${t.track.estimated}</span></p><p class="read-sets" id="stage-sets"></p></div>
+        <p class="stage-hint">${t.track.hint}</p></div>
+    </div></div>
+    <dialog class="film" id="film" aria-label="${t.track.film}"><video src="${base}video/track-${lang}.mp4" poster="${base}img/track-film-${lang}.webp" width="720" height="1280" preload="none" controls playsinline></video>
+      <form method="dialog"><button class="btn line">${t.track.close}</button></form></dialog>
+    <div class="shows" id="shows" data-tone="cyan"><div class="wrap">
+      <div class="shows-list" role="tablist" aria-label="${t.track.showsLabel}">${t.track.shows.map(([word, text], i) =>
+        `<button role="tab" id="show-tab-${i}" aria-controls="show-${i}" aria-selected="${!i}" tabindex="${i ? -1 : 0}" data-tone="${tones[i]}"><strong>${word}</strong><span>${text}</span></button>`).join("")}</div>
+      <div class="shows-text">${t.track.shows.map(([, text], i) => `<p${i ? " hidden" : ""}>${text}</p>`).join("")}</div>
+      <div class="shows-room"><i class="tube" aria-hidden="true"></i><i class="tube" aria-hidden="true"></i>
+        ${t.track.shows.map(([, , alt], i) => `<div class="device ${files[i] === "desk" ? "desktop" : "phone"}${i ? "" : " on"}" role="tabpanel" id="show-${i}" aria-labelledby="show-tab-${i}">${
+          files[i] === "desk" ? img("track-desk.webp", alt, 2048, 1280) : `<p class="phone-top" aria-hidden="true">18:42${signal}</p>${img(`track-${files[i]}.webp`, alt, 900, 1859)}`}</div>`).join("")}</div>
+      <p class="small shows-note">${t.track.note}</p></div></div>
+    <div class="wrap intro track-about">${news("track")}<div class="about">${t.projects.track.about.map(p => `<p>${p}</p>`).join("")}<div class="actions">${button(github("track"), t.code, " line")}</div></div></div>
+    ${facts("track")}</section>`;
 
   const letec = world("letec",
     button(`${github("letec")}/releases/latest`, t.letec.apk) + button("https://vidgame.github.io/letec-plus/", t.letec.web, " line") + button(github("letec"), t.code, " line"),

@@ -2,15 +2,22 @@ import "@fontsource-variable/anybody/standard.css";
 import "@fontsource-variable/hanken-grotesk/index.css";
 import "./styles/page.css";
 import "./styles/demos.css";
+import "./styles/track.css";
+import { gpu } from "./demos/gpu.ts";
 import { startMosaic } from "./mosaic.ts";
 import { startNews } from "./news.ts";
+import { byId, calm } from "./page.ts";
 
 startMosaic();
 startNews();
 
+// Decided at once, because it changes the height of the page: with 3D, the scene of Track stays in place while one scrolls.
+const context = calm.matches || innerHeight < 520 ? null : gpu(byId<HTMLCanvasElement>("stage-canvas"));
+byId("stage").classList.toggle("live", !!context);
+
 /** Each demo is loaded a little before it comes into view. */
 const demos: Record<string, () => Promise<unknown>> = {
-  bench: () => import("./demos/bench.ts").then(m => m.startBench()),
+  stage: () => import("./demos/stage.ts").then(m => m.startStage(context)),
   network: () => import("./demos/network.ts").then(m => m.startNetwork()),
   talk: () => import("./demos/talk.ts").then(m => m.startTalk()),
   "octet-app": () => import("./demos/octet.ts").then(m => m.startOctet()),

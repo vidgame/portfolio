@@ -144,19 +144,19 @@ export function startMosaic(): void {
 
 /** The tile and its name become the heading of the project. */
 function grow(el: HTMLElement, name: HTMLElement): void {
-  const world = byId(el.dataset.id!), head = world.querySelector<HTMLElement>(".world-head")!, title = world.querySelector<HTMLElement>(".fit")!;
+  const world = byId(el.dataset.id!), head = world.querySelector<HTMLElement>(".world-head, .stage-pin")!, title = world.querySelector<HTMLElement>(".fit");
   el.classList.add("growing");
   el.style.viewTransitionName = "world";
-  name.style.viewTransitionName = "word";
+  if (title) name.style.viewTransitionName = "word";
   const transition = document.startViewTransition(() => {
     el.style.viewTransitionName = name.style.viewTransitionName = "";
     el.classList.remove("growing");
     head.style.viewTransitionName = "world";
-    title.style.viewTransitionName = "word";
+    if (title) title.style.viewTransitionName = "word";
     history.pushState(null, "", `#${world.id}`);
     world.scrollIntoView({ behavior: "instant", block: "start" });
     world.tabIndex = -1;
     world.focus({ preventScroll: true });
   });
-  void transition.finished.finally(() => { head.style.viewTransitionName = title.style.viewTransitionName = ""; });
+  void transition.finished.finally(() => { head.style.viewTransitionName = ""; if (title) title.style.viewTransitionName = ""; });
 }

@@ -17,5 +17,5 @@ const low = Math.min(...sessions.map(s => s.max)), high = highest;
 export const spot = (i: number): [x: number, y: number] => [i / (sessions.length - 1), .93 - (sessions[i].max - low) / (high - low) * .84];
 
 /** On the large chart the first and last sessions stand a little away from the edges, within reach of a finger. */
-export const START = .02, END = .965;
+const START = .02, END = .965;
 export const inset = (x: number): number => START + x * (END - START);

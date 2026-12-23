@@ -32,7 +32,7 @@ export interface Copy {
   facts: { version: string; runsOn: string; writtenIn: string; tests: string; license: string; };
   code: string;
   projects: Record<ProjectId, ProjectCopy>;
-  track: { apk: string; web: string; benchTitle: string; benchText: string[]; estimated: string; record: string; dayLabel: string; barAlt: string; screens: [string, string][]; screensLabel: string; screensNote: string };
+  track: { apk: string; web: string; film: string; close: string; first: string; second: string; hint: string; estimated: string; record: string; dayLabel: string; stills: [string, string]; showsLabel: string; shows: [word: string, text: string, alt: string][]; note: string };
   letec: { apk: string; web: string; mapLabel: string; running: string; time: string; play: string; pause: string; region: string; places: string; loading: string; failed: string; day: string; credit: string; unofficial: string; screens: [string, string][]; screensLabel: string; screensNote: string };
   voxline: { soon: string; released: string; play: string; pause: string; timeline: string; language: string; original: string; english: string; both: string; speakers: [string, string]; hint: string; shot: string; shotAlt: string };
   octet: { demo: string; back: string; map: string; list: string; files: string; root: string; other: string; items: [string, string]; name: string; size: string; share: string; copy: string; copied: string; select: string };
@@ -68,7 +68,7 @@ export const fr: Copy = {
   projects: {
     track: {
       tag: "Carnet de musculation",
-      lead: "Notez vos séances de musculation et voyez votre progression, série après série.",
+      lead: "Un carnet de musculation qui note vos séances et vous montre vos progrès. Gratuit, open source et sans publicité.",
       about: [
         "Track est né sur Android : records, objectifs, minuteur de repos, podomètre, sauvegarde dans le cloud. Il a maintenant une version dans le navigateur et un compagnon sur PC, en version candidate.",
         "Les trois sont écrits dans des langages différents, alors les mêmes cas de test vérifient partout que les calculs donnent le même résultat.",
@@ -104,19 +104,20 @@ export const fr: Copy = {
     },
   },
   track: {
-    apk: "Télécharger l’APK", web: "Ouvrir la version web",
-    benchTitle: "72 séances de développé couché",
-    benchText: [
-      "Parcourez la courbe : la barre se charge comme ce jour-là.",
-      "Track garde la meilleure série de chaque séance et estime ce qu’elle vaut sur une seule répétition. 75 kg soulevés 9 fois et 80 kg soulevés 6 fois deviennent enfin comparables. Ce sont les données de démonstration de l’app.",
+    apk: "Télécharger l’APK", web: "Ouvrir la version web", film: "Voir le film, 30 secondes", close: "Fermer",
+    first: "Chaque série compte.", second: "Track les retient toutes.",
+    hint: "Track garde la meilleure série de chaque séance et l’estime sur une répétition. Défilez, ou glissez sur la courbe : la barre se charge comme ce jour-là.",
+    estimated: "estimés sur une répétition", record: "Record", dayLabel: "Séance",
+    stills: ["Un disque noir de 20 kg avec le logo de Track en acier et deux éclairs cyan", "La barre entière, chargée, sur un sol de salle de sport"],
+    showsLabel: "Écrans de Track",
+    shows: [
+      ["Progression", "Séance après séance, la courbe et le 1RM estimé de chaque exercice.", "Le développé couché dans Track : courbe sur trois mois, 97,5 kg, et historique"],
+      ["Records", "Fixez une charge à atteindre et voyez ce qu’il reste à faire.", "Les records dans Track : niveau, points et objectifs en cours"],
+      ["Repos", "Un minuteur prêt entre deux séries.", "Le minuteur de Track, en marche"],
+      ["Exercices", "Tous au même endroit, avec les progrès de chaque groupe musculaire sur 30 jours.", "L’accueil de Track : progression par groupe musculaire et liste d’exercices"],
+      ["Grand écran", "La même app dans le navigateur, même hors ligne.", "Le tableau de bord de Track sur ordinateur : volume par semaine et derniers exercices"],
     ],
-    estimated: "estimés sur une répétition", record: "nouveau record", dayLabel: "Séance", barAlt: "Barre chargée de disques noirs",
-    screens: [
-      ["L’accueil", "Accueil de Track sur téléphone : progression sur 30 jours et liste d’exercices"],
-      ["Le même exercice, sur grand écran", "Track sur ordinateur : liste d’exercices, courbe et historique du développé couché"],
-      ["Les records", "Records sur téléphone : niveau, points et objectifs"],
-    ],
-    screensLabel: "Écrans de Track", screensNote: "Track dans le navigateur, avec des données de démonstration.",
+    note: "Track dans le navigateur, avec les données de démonstration de l’app.",
   },
   letec: {
     apk: "Télécharger l’APK", web: "Ouvrir le site",
@@ -200,7 +201,7 @@ export const en: Copy = {
   projects: {
     track: {
       tag: "Workout log",
-      lead: "Log your strength training and watch your progress, set after set.",
+      lead: "A workout log that keeps your sessions and shows you how far you have come. Free, open source and without ads.",
       about: [
         "Track started on Android: records, goals, rest timer, step counter, cloud backup. It now has a version in the browser and a companion on PC, as a release candidate.",
         "Each one is written in a different language, so the same test cases check everywhere that the maths gives the same result.",
@@ -236,19 +237,20 @@ export const en: Copy = {
     },
   },
   track: {
-    apk: "Download the APK", web: "Open the web version",
-    benchTitle: "72 bench press workouts",
-    benchText: [
-      "Move along the curve: the bar is loaded as it was that day.",
-      "Track keeps the best set of each workout and estimates what it is worth for a single rep. 75 kg lifted 9 times and 80 kg lifted 6 times can finally be compared. This is the app’s demo data.",
+    apk: "Download the APK", web: "Open the web version", film: "Watch the film, 30 seconds", close: "Close",
+    first: "Every set counts.", second: "Track remembers them all.",
+    hint: "Track keeps the best set of each workout and estimates it for a single rep. Scroll, or slide along the curve: the bar is loaded as it was that day.",
+    estimated: "estimated for a single rep", record: "Record", dayLabel: "Workout",
+    stills: ["A black 20 kg plate with the logo of Track in steel and two cyan lightning bolts", "The whole bar, loaded, on the floor of a gym"],
+    showsLabel: "Screens of Track",
+    shows: [
+      ["Progress", "Workout after workout, the curve and the estimated 1RM of each exercise.", "The bench press in Track: curve over three months, 97.5 kg, and history"],
+      ["Records", "Set a weight to reach and see how far there is to go.", "Records in Track: level, points and current goals"],
+      ["Rest", "A timer ready between two sets.", "The rest timer of Track, running"],
+      ["Exercises", "All in one place, with the progress of each muscle group over 30 days.", "Track’s home screen: progress per muscle group and list of exercises"],
+      ["Big screen", "The same app in the browser, even offline.", "Track’s dashboard on a computer: volume per week and latest exercises"],
     ],
-    estimated: "estimated for a single rep", record: "new record", dayLabel: "Workout", barAlt: "Bar loaded with black plates",
-    screens: [
-      ["The home screen", "Track’s home screen on a phone: progress over 30 days and list of exercises"],
-      ["The same exercise, on a large screen", "Track on a computer: list of exercises, chart and history of the bench press"],
-      ["The records", "Records on a phone: level, points and goals"],
-    ],
-    screensLabel: "Screens of Track", screensNote: "Track in the browser, with demo data. The app is in French; English is in beta on Android.",
+    note: "Track in the browser, with the app’s demo data. The app is in French; English is in beta on Android.",
   },
   letec: {
     apk: "Download the APK", web: "Open the website",
