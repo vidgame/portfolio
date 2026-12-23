@@ -3,7 +3,7 @@
 :root {
   --white: #fff; --ink: #0b0f16;
   --silver: #d3d7de; --night: #09090b; --zinc: #2e2e33; --track: #06b6d4; /* Track's own: its icon, its background, its accent */
-  --yellow: #fc0; --navy: #1b2745; --blue: #3154c9; /* the blue is the one of the Android app */
+  --yellow: #fc0; --navy: #1b2745;
   --lime: #b8ed80; --cyan: #74cedb;
   --periwinkle: #aebdff; --deep: #18244f;
   --pad: clamp(18px, 3.4vw, 56px);
@@ -108,11 +108,8 @@ button { cursor: pointer; }
 .fit { font: 900 calc((min(100cqw, 1800px) - 2 * var(--pad)) / var(--wide))/.8 var(--title); font-stretch: 150%; white-space: nowrap; padding-top: .12em; margin-left: var(--wide-left); }
 .intro { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto 1fr; gap: 28px clamp(28px, 6vw, 110px); padding-top: clamp(8px, 1.4vw, 28px); padding-bottom: clamp(48px, 6vw, 100px); }
 .lead { font: 650 clamp(27px, 3.15vw, 52px)/1.12 var(--title); font-stretch: 88%; text-wrap: balance; max-width: 22em; }
-/* LETEC+ under its Android logo, and its plus in blue as in the app. */
-.lead img { width: clamp(76px, 7.6vw, 132px); height: auto; border-radius: 23%; margin-bottom: clamp(18px, 1.8vw, 30px); }
-.letec .fit span { color: var(--blue); }
-.letec .actions .btn:not(.line) { background: var(--blue); border-color: var(--blue); color: var(--white); }
-.letec .actions .btn:not(.line):hover { background: var(--navy); border-color: var(--navy); }
+/* LETEC+ under its Android logo, in the colours of the page: the blue of the app is harsh on the yellow. */
+.lead svg { display: block; width: clamp(76px, 7.6vw, 132px); height: auto; border-radius: 23%; margin-bottom: clamp(18px, 1.8vw, 30px); }
 .about { grid-row: span 2; display: grid; gap: 14px; align-content: start; max-width: 60ch; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
 .btn { display: inline-block; border: 2px solid var(--fg, var(--ink)); background: var(--fg, var(--ink)); color: var(--bg, var(--white)); padding: 11px 20px; font: 700 17px/1.2 var(--title); font-stretch: 100%; text-decoration: none; transition: font-stretch .25s; }

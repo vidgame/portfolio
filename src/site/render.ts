@@ -16,6 +16,9 @@ interface Project { repo: string; public: boolean; bytes: number; files: number;
 
 const json = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const NAMES: Record<ProjectId, string> = { track: "Track", letec: "LETEC+", voxline: "Voxline", octet: "Octet" };
+/** The icon of the Android app, with the ink and the ground of the page in place of its blue and white. */
+const letecLogo = (label: string) => `<svg viewBox="18 18 72 72" width="132" height="132" role="img" aria-label="${label}"><path fill="var(--fg)" d="M18 18h72v72H18z"/>
+  <path fill="var(--bg)" transform="translate(26.5 27.2) scale(.55)" d="M20,19 H71 V15.4 C71,14.3 72.2,13.8 73.1,14.4 L89.2,24.7 C90.2,25.3 90.2,26.7 89.2,27.3 L73.1,37.6 C72.2,38.2 71,37.7 71,36.6 V33 H58 C56.2,33 55,34.2 55,36 V73.2 C55,74.2 54.5,75.1 53.7,75.7 L44.3,82 C42.8,83 41,82 41,80.1 V36 C41,34.2 39.8,33 38,33 H12.4 C11.1,33 10.4,31.5 11.2,30.4 L18.1,20 C18.5,19.4 19.2,19 20,19 Z"/></svg>`;
 const ORDER: ProjectId[] = ["track", "letec", "voxline", "octet"];
 const LINES: ProjectId[] = ["letec", "track", "voxline", "octet"];
 
@@ -26,7 +29,7 @@ const date = (iso: string, lang: Lang) => new Date(`${iso}T12:00:00Z`)
 /** Heading that fills the page's width: the size follows from the word's width in em, wide letters on a computer, narrow on a phone. */
 const heading = (id: ProjectId) => {
   const wide = ink(NAMES[id], 150), narrow = ink(NAMES[id], 72), em = (n: number) => n.toFixed(4);
-  return `<h2 class="fit" style="--wide:${em(wide.width)};--wide-left:${em(-wide.left)}em;--narrow:${em(narrow.width)};--narrow-left:${em(-narrow.left)}em">${NAMES[id].replace("+", "<span>+</span>")}</h2>`;
+  return `<h2 class="fit" style="--wide:${em(wide.width)};--wide-left:${em(-wide.left)}em;--narrow:${em(narrow.width)};--narrow-left:${em(-narrow.left)}em">${NAMES[id]}</h2>`;
 };
 
 /** The day of the timetable in public/data/network.bin. */
@@ -95,7 +98,7 @@ export function render(lang: Lang): { head: string; body: string } {
     const c = t.projects[id];
     return `<section class="world ${id}" id="${id}" aria-label="${NAMES[id]}">
       <header class="world-head wrap">${heading(id)}</header>
-      <div class="wrap intro"><div class="lead">${id === "letec" ? `<img src="${base}img/icon-letec.webp" width="144" height="144" alt="${t.letec.logo}" loading="lazy" decoding="async">` : ""}<p>${c.lead}</p></div>
+      <div class="wrap intro"><div class="lead">${id === "letec" ? letecLogo(t.letec.logo) : ""}<p>${c.lead}</p></div>
         <div class="about">${c.about.map(p => `<p>${p}</p>`).join("")}<div class="actions">${actions}</div></div>${news(id)}</div>
       ${body}</section>`;
   };

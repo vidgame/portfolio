@@ -119,7 +119,7 @@ export const fr: Copy = {
     note: "Track 1.4 sur Android, et dans le navigateur pour le grand écran, avec des données de démonstration.",
   },
   letec: {
-    logo: "Le logo de LETEC+ : un T blanc en forme de flèche, sur fond bleu", apk: "Télécharger l’APK", web: "Ouvrir le site",
+    logo: "Le logo de LETEC+ : un T en forme de flèche", apk: "Télécharger l’APK", web: "Ouvrir le site",
     mapLabel: "Carte animée du réseau TEC", running: "véhicules en route en Wallonie", time: "Heure", play: "Lancer", pause: "Arrêter",
     region: "Wallonie", places: "Cadrer la carte sur", loading: "Chargement du réseau…",
     failed: "Le réseau n’a pas pu être chargé. Rechargez la page pour réessayer.",
@@ -252,7 +252,7 @@ export const en: Copy = {
     note: "Track 1.4 on Android, where English is in beta, and in the browser, in French, for the big screen. Demo data.",
   },
   letec: {
-    logo: "The logo of LETEC+: a white T shaped like an arrow, on blue", apk: "Download the APK", web: "Open the website",
+    logo: "The logo of LETEC+: a T shaped like an arrow", apk: "Download the APK", web: "Open the website",
     mapLabel: "Moving map of the TEC network", running: "vehicles on the road in Wallonia", time: "Time", play: "Play", pause: "Pause",
     region: "Wallonia", places: "Frame the map on", loading: "Loading the network…",
     failed: "The network could not be loaded. Reload the page to try again.",
