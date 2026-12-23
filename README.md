@@ -2,8 +2,8 @@
 
 Mon portfolio : **[vidgame.github.io/portfolio](https://vidgame.github.io/portfolio/)**, en français et en [anglais](https://vidgame.github.io/portfolio/en/).
 
-La page est une carte de mon code. Chaque projet y occupe une surface proportionnelle à sa taille réelle, calculée avec
-l’algorithme d’[Octet](https://github.com/vidgame/octet). Un clic sur une tuile ouvre le projet, et chacun se manipule :
+Les quatre apps y sont posées côte à côte sur leurs appareils, avec leurs vrais écrans. Pointer une app assombrit les autres,
+un clic ouvre le projet, et chacun se manipule :
 
 | Projet | À essayer | D’où cela vient |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ Node 22, et Python 3.11 pour les horaires.
 ```sh
 npm install
 npm run dev            # http://localhost:5173
-npm test               # calculs : carte, 1RM, disques, réseau, dernières modifications
+npm test               # calculs : carte d’Octet, 1RM, disques, réseau, dernières modifications
 npm run build          # site statique dans dist/
 npm run data           # taille du code, commits par jour, derniers commits, tests, versions : src/data/projects.json et tree.json
 npm run data:network   # horaires TEC du jour (environ 90 Mo téléchargés) : public/data/network.bin
@@ -28,6 +28,9 @@ npm run data:network   # horaires TEC du jour (environ 90 Mo téléchargés) : p
 Vite et TypeScript, sans framework. Le HTML est écrit au moment du build (`src/site/render.ts`), les scripts n’ajoutent que ce
 qui bouge. Les textes des deux langues sont dans `src/site/copy.ts`.
 
+- **Photo des quatre apps** (`src/projects.ts`) : rendue une fois pour toutes avec Blender par `tools/lineup.py`, à partir des
+  captures de `public/img`. Le script donne une image écrans éteints, les écrans allumés de chaque app, chaque app seule pour les
+  téléphones, et leur place dans l’image (`src/data/lineup.json`). À relancer quand une capture change ; la publication n’en a pas besoin.
 - **Dernières modifications** (`src/news.ts`) : le navigateur du visiteur demande à l’API publique de GitHub les derniers commits
   de chaque projet public, sans clé, au plus toutes les dix minutes. Une notification dit ce qui a changé depuis sa dernière
   visite ; la date de cette visite reste dans son navigateur. Si GitHub ne répond pas, la liste de la dernière publication reste affichée.

@@ -4,7 +4,7 @@ export type Lang = "fr" | "en";
 export type ProjectId = "track" | "letec" | "voxline" | "octet";
 
 interface ProjectCopy {
-  /** In the tile of the map. */
+  /** Under its picture, among the four apps. */
   tag: string;
   lead: string;
   about: string[];
@@ -22,14 +22,13 @@ export interface Copy {
   skip: string;
   me: { hello: string; /** Each project's name goes where its id is written between braces. */ line: string; how: string; go: string; commits: (n: string, since: string) => string; activity: string; now: string };
   news: { title: string; changed: string; since: string; one: string; many: string; close: string };
-  intro: string;
+  apps: { title: string; text: string; picture: string };
   github: string;
   otherLang: { label: string; href: string; lang: Lang };
-  map: { label: string; by: string; bytes: string; commits: string; equal: string; pause: string; play: string; commitsUnit: (n: number) => string; tests: (n: string) => string };
   back: string;
   backShort: string;
   minimap: string;
-  facts: { version: string; runsOn: string; writtenIn: string; tests: string; license: string; };
+  facts: { version: string; runsOn: string; writtenIn: string; tests: string; testsCount: (n: string) => string; license: string };
   code: string;
   projects: Record<ProjectId, ProjectCopy>;
   track: { apk: string; web: string; film: string; close: string; first: string; second: string; hint: string; /** {} stands for the value. */ estimated: string; side: string; record: string; dayLabel: string; stills: [string, string]; showsLabel: string; shows: [word: string, text: string, alt: string][]; note: string };
@@ -43,27 +42,26 @@ export interface Copy {
 export const fr: Copy = {
   lang: "fr",
   title: "vidgame, des apps pour Android, Windows et le web",
-  description: "Le portfolio de vidgame : Track, LETEC+, Voxline et Octet, quatre apps présentées sur une carte de leur propre code.",
+  description: "Le portfolio de vidgame : Track, LETEC+, Voxline et Octet, quatre apps pour Android, Windows et le web.",
   skip: "Aller aux projets",
   me: {
     hello: "Salut, moi c’est vidgame.",
     line: "Je fais des apps : {track} pour la salle, {letec} pour le bus, {voxline} pour les vidéos, {octet} pour le disque plein.",
     how: "Sur Android, Windows et le web, en Kotlin, Rust, TypeScript, C# ou Python. Toutes marchent hors ligne et sans compte.",
-    go: "Voir la carte des projets",
+    go: "Voir les projets",
     commits: (n, since) => `${n} commits depuis le ${since}`, activity: "Commits par jour, un bloc de couleur par projet",
     now: "Dernière modification :",
   },
   news: { title: "Dernières modifications", changed: "Modifié #", since: "Depuis votre dernière visite", one: "1 modification", many: "# modifications", close: "Fermer" },
-  intro: "Mes quatre projets, dessinés à l’échelle de leur code. Cliquez sur une tuile pour y entrer.",
+  apps: {
+    title: "Mes projets", text: "Quatre apps. <span class=\"nb\">Choisissez-en</span> une pour la voir de près.",
+    picture: "Track sur un écran et un téléphone, LETEC+ sur deux téléphones, Voxline sur un ordinateur portable et Octet sur un écran.",
+  },
   github: "GitHub",
   otherLang: { label: "English", href: "en/", lang: "en" },
-  map: {
-    label: "Carte des projets", by: "Surface selon", bytes: "la taille du code", commits: "les commits", equal: "parts égales",
-    pause: "Figer la carte", play: "Animer la carte", commitsUnit: n => `${n} commits`, tests: n => `${n} tests automatiques`,
-  },
-  back: "Retour à la carte", backShort: "Carte",
+  back: "Retour aux projets", backShort: "Projets",
   minimap: "Projets",
-  facts: { version: "Dernière version", runsOn: "Tourne sur", writtenIn: "Écrit en", tests: "Vérifié par", license: "Licence" },
+  facts: { version: "Dernière version", runsOn: "Tourne sur", writtenIn: "Écrit en", tests: "Vérifié par", testsCount: n => `${n} tests automatiques`, license: "Licence" },
   code: "Voir le code",
   projects: {
     track: {
@@ -98,7 +96,7 @@ export const fr: Copy = {
       lead: "Voyez d’un coup d’œil ce qui remplit votre disque.",
       about: [
         "Octet analyse un lecteur ou un dossier et donne à chaque élément une surface égale à son poids. Rien ne quitte le PC.",
-        "C’est le plus petit projet de la page, et celui qui l’a dessinée : la carte de l’accueil utilise son algorithme.",
+        "C’est le plus petit projet de la page. Sa carte, elle, se parcourt ici même, avec le même algorithme.",
       ],
       runsOn: "Windows", writtenIn: "C#, WPF et .NET 8", license: null, unreleased: "À compiler depuis le code",
     },
@@ -176,27 +174,26 @@ export const fr: Copy = {
 export const en: Copy = {
   lang: "en",
   title: "vidgame, apps for Android, Windows and the web",
-  description: "The portfolio of vidgame: Track, LETEC+, Voxline and Octet, four apps shown on a map of their own code.",
+  description: "The portfolio of vidgame: Track, LETEC+, Voxline and Octet, four apps for Android, Windows and the web.",
   skip: "Skip to the projects",
   me: {
     hello: "Hi, I’m vidgame.",
     line: "I make apps: {track} for the gym, {letec} for the bus, {voxline} for videos, {octet} for the full disk.",
     how: "For Android, Windows and the web, in Kotlin, Rust, TypeScript, C# or Python. All of them work offline and without an account.",
-    go: "See the map of the projects",
+    go: "See the projects",
     commits: (n, since) => `${n} commits since ${since}`, activity: "Commits per day, one block of colour per project",
     now: "Latest change:",
   },
   news: { title: "Latest changes", changed: "Changed #", since: "Since your last visit", one: "1 change", many: "# changes", close: "Close" },
-  intro: "My four projects, drawn to the scale of their code. Click a tile to step in.",
+  apps: {
+    title: "My projects", text: "Four apps. Pick one to see it up close.",
+    picture: "Track on a monitor and a phone, LETEC+ on two phones, Voxline on a laptop and Octet on a monitor.",
+  },
   github: "GitHub",
   otherLang: { label: "Français", href: "../", lang: "fr" },
-  map: {
-    label: "Map of the projects", by: "Area by", bytes: "code size", commits: "commits", equal: "equal shares",
-    pause: "Freeze the map", play: "Animate the map", commitsUnit: n => `${n} commits`, tests: n => `${n} automated tests`,
-  },
-  back: "Back to the map", backShort: "Map",
+  back: "Back to the projects", backShort: "Projects",
   minimap: "Projects",
-  facts: { version: "Latest version", runsOn: "Runs on", writtenIn: "Written in", tests: "Checked by", license: "License" },
+  facts: { version: "Latest version", runsOn: "Runs on", writtenIn: "Written in", tests: "Checked by", testsCount: n => `${n} automated tests`, license: "License" },
   code: "See the code",
   projects: {
     track: {
@@ -231,7 +228,7 @@ export const en: Copy = {
       lead: "See at a glance what is filling up your drive.",
       about: [
         "Octet scans a drive or a folder and gives each item an area equal to its weight. Nothing leaves the PC.",
-        "It is the smallest project here, and the one that drew the page: the map at the top uses its algorithm.",
+        "It is the smallest project here. Its map can be explored on this page, with the same algorithm.",
       ],
       runsOn: "Windows", writtenIn: "C#, WPF and .NET 8", license: null, unreleased: "Build it from the code",
     },

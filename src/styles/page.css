@@ -1,4 +1,4 @@
-/* The page: colours, type, the map at the top, what the four project sections share, the strip map and the end.
+/* The page: colours, type, the four apps at the top, what the four project sections share, the strip map and the end.
    Each project's own demo is styled in demos.css. */
 :root {
   --white: #fff; --ink: #0b0f16;
@@ -62,50 +62,44 @@ button { cursor: pointer; }
 .me:has(.chip.track:hover) .work-days i:not(.track), .me:has(.chip.letec:hover) .work-days i:not(.letec),
 .me:has(.chip.voxline:hover) .work-days i:not(.voxline), .me:has(.chip.octet:hover) .work-days i:not(.octet) { opacity: .13; }
 
-/* ---------- the map ---------- */
-.band { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: clamp(20px, 3vw, 56px); padding: 22px var(--pad) 0; position: relative; z-index: 2; pointer-events: none; }
-.band > * { pointer-events: auto; }
-/* The word stands on the map: the tail of its g hangs over the first tile. */
-/* --word: size of the word at the top; its g hangs .25em below the line, over the tiles of the first row. */
-.band, .mosaic { --word: clamp(52px, 8.2vw, 148px); }
-.wordmark { font: 900 var(--word)/.8 var(--title); font-stretch: 150%; letter-spacing: -.005em; margin-left: -.03em; padding-top: .12em; margin-bottom: -.122em; pointer-events: none; }
-.band-intro { max-width: 34ch; padding-bottom: 14px; font-weight: 500; line-height: 1.4; text-wrap: balance; }
-
-.mosaic { position: relative; height: max(440px, calc(100svh - var(--word) - 66px)); overflow: clip; background: var(--silver); }
-.tile { position: absolute; display: block; overflow: clip; container-type: size; background: var(--bg); color: var(--fg); text-decoration: none; }
-.tile:focus-visible { outline: 5px solid var(--fg); outline-offset: -5px; z-index: 2; }
-.tile-art, .tile-art > canvas, .tile-art > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.tile-top { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; gap: 16px; padding: clamp(10px, 3cqw, 22px); font-weight: 600; line-height: 1.25; }
-.tile-news { display: block; font-weight: 400; }
-.tile-size { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.tile-name { position: absolute; left: 0; bottom: 0; white-space: nowrap; font: 900 calc(92cqw / 5.4)/.8 var(--title); font-stretch: 150%; padding: 0 3cqw 0; }
-@container (width < 330px) { .tile-tag { display: none; } }
-@container (width < 120px) { .tile-top { font-size: 14px; } }
-@container (width < 80px) { .tile-top { padding-inline: 8px; font-size: 13px; } .tile .tile-size { white-space: normal; overflow-wrap: normal; } }
-@container (height < 74px) { .tile-top { display: none; } }
-.tile.top .tile-top { padding-top: calc(var(--word) * .25 + 9px); }
+/* ---------- the four apps ---------- */
+.apps { background: linear-gradient(var(--white), #e6eaef 34%, #dde2e8); padding-block: clamp(36px, 7svh, 84px) clamp(28px, 5svh, 60px); overflow: clip; }
+.apps h2 { font: 900 clamp(38px, 4.6vw, 84px)/1 var(--title); font-stretch: 100%; }
+/* The title, the picture and the names share the same width, so that each name stands under its app. The picture has room
+   for the shadows on both sides: it is a little wider than the page. */
+.lineup { --wide: min(108%, max(900px, (100svh - 400px) * 3.7), 2300px); width: var(--wide); margin-left: calc((100% - var(--wide)) / 2); }
+.lineup header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 40px; padding: 0 var(--right) 0 var(--left); margin-bottom: clamp(10px, 3svh, 36px); }
+.lineup header p { font-weight: 500; text-wrap: balance; }
+.shot { position: relative; }
+.shot > * { position: absolute; }
+.shot > img:first-child { inset: 0; width: 100%; height: 100%; }
+/* Pointing at an app dims the screens of the others, unless the pointer only passes by. */
+.lit { transition: opacity .35s .12s; pointer-events: none; }
+.asleep .lit { opacity: 0; }
+.hit.voxline { z-index: 1; } /* the laptop stands in front of the screen behind it */
+.lineup:has(.app.track:focus-visible) .lit:not(.track), .lineup:has(.app.letec:focus-visible) .lit:not(.letec),
+.lineup:has(.app.voxline:focus-visible) .lit:not(.voxline), .lineup:has(.app.octet:focus-visible) .lit:not(.octet) { opacity: .25; }
+@media (hover: hover) {
+  .lineup:has(a.track:hover) .lit:not(.track), .lineup:has(a.letec:hover) .lit:not(.letec),
+  .lineup:has(a.voxline:hover) .lit:not(.voxline), .lineup:has(a.octet:hover) .lit:not(.octet) { opacity: .25; }
+  .lineup:has(a.track:hover) .app.track strong, .lineup:has(a.letec:hover) .app.letec strong,
+  .lineup:has(a.voxline:hover) .app.voxline strong, .lineup:has(a.octet:hover) .app.octet strong { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+}
+.lineup ul { display: grid; grid-template-columns: var(--columns); }
+.lineup li:first-child { grid-column: 2; }
+.app { display: grid; gap: 2px; align-content: start; height: 100%; padding-right: 20px; line-height: 1.4; text-decoration: none; }
+.app-name { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+.app-name strong { font: 850 clamp(22px, 2vw, 34px)/1.1 var(--title); font-stretch: 100%; }
+.app-icon { width: clamp(38px, 3.2vw, 54px); height: auto; border-radius: 23%; }
+.app-where, .app-news { font-size: 16px; opacity: .86; }
+.app-news { min-height: 1.4em; }
+.app-alone { display: none; }
 .net-sheets { position: absolute; inset: 0; overflow: clip; }
 .net-sheets canvas { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-.tile.track svg { top: 44px; height: calc(100% - 44px); }
-.tile.track.top svg { top: calc(var(--word) * .25 + 50px); height: calc(100% - var(--word) * .25 - 50px); }
-.tile.track path { fill: none; stroke: var(--track); stroke-width: 10px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.drawing .tile.track svg { top: 44px; height: calc(100% - 44px); }
-.tile.track.top svg { top: calc(var(--word) * .25 + 50px); height: calc(100% - var(--word) * .25 - 50px); }
-.tile.track path { stroke-dasharray: 1; animation: draw 1.5s .25s cubic-bezier(.5, 0, .2, 1) backwards; }
-@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-.mini { position: absolute; left: clamp(10px, 3cqw, 22px); top: 40px; width: min(100cqw - 2 * clamp(10px, 3cqw, 22px), 56cqh); aspect-ratio: 2; }
-.tile.top .mini { top: calc(var(--word) * .25 + 56px); }
-.mini i { position: absolute; background: var(--bg); }
-@container (height < 130px) { .mini { display: none; } }
-/* What stays while the tile grows into its project: its colour and its name. */
-.tile.growing :is(.tile-top, .mini) { visibility: hidden; }
-
-.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 12px var(--pad); font-weight: 500; }
 .segments { display: inline-flex; flex-wrap: wrap; gap: 4px 2px; }
 .segments button { border: 0; background: none; padding: 8px 14px; font-weight: 600; line-height: 1.2; }
 .segments button:hover { box-shadow: inset 0 -2px currentColor; }
 .segments button[aria-pressed="true"] { background: var(--fg, var(--ink)); color: var(--bg, var(--white)); box-shadow: none; }
-.quiet { margin-left: auto; border: 0; background: none; padding: 8px 0; font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 
 /* ---------- a project ---------- */
 .world { container-type: inline-size; background: var(--bg); color: var(--fg); padding-bottom: clamp(56px, 7vw, 120px); outline: none; }
@@ -175,7 +169,7 @@ figcaption, .demo-label { font-size: 16px; line-height: 1.45; }
 .notice strong { font: 850 20px/1.2 var(--title); }
 @keyframes arrive { from { transform: translateY(24px); opacity: 0; } }
 
-/* The four worlds, always at hand once the map has scrolled away. */
+/* The four projects, always at hand once their picture has scrolled away. */
 .minimap { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); z-index: 20; display: flex; background: var(--white); padding: 4px; box-shadow: 0 0 0 1px rgb(11 15 22 / .25), 0 10px 30px -8px rgb(11 15 22 / .45); }
 .minimap a { width: 42px; height: 32px; background: var(--bg); }
 .minimap a:hover, .minimap a[aria-current] { box-shadow: inset 0 0 0 4px var(--fg); }
@@ -183,33 +177,33 @@ figcaption, .demo-label { font-size: 16px; line-height: 1.45; }
 .minimap .up { width: auto; padding: 0 10px 0 13px; background: none; font-size: 16px; font-weight: 600; line-height: 32px; text-decoration: none; color: var(--ink); }
 .minimap .up:hover { box-shadow: none; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
 
-/* From the tile to its project: the surface grows, the name stretches. */
+/* From the icon to its project: the surface grows, the name stretches. */
 ::view-transition-group(world), ::view-transition-group(word) { animation-duration: .6s; animation-timing-function: cubic-bezier(.65, 0, .1, 1); }
 ::view-transition-old(world), ::view-transition-new(world) { width: 100%; height: 100%; object-fit: cover; }
 ::view-transition-old(word), ::view-transition-new(word) { width: 100%; height: 100%; object-fit: fill; animation-duration: .22s; }
 
 @media (max-width: 1080px) {
-  .band { grid-template-columns: 1fr auto; }
-  .band-intro { grid-row: 2; grid-column: 1 / -1; grid-row: 1; max-width: none; padding-bottom: 16px; }
-  .band, .mosaic { --word: clamp(46px, 12.4vw, 130px); }
-  .wordmark { grid-row: 2; grid-column: 1 / -1; }
-    .mosaic { height: max(440px, calc(100svh - 12.4vw - 190px)); }
   .shared .wrap, .intro, .end-grid { grid-template-columns: minmax(0, 1fr); }
   .shared-head { position: static; }
   .about, .news { grid-row: auto; }
   .me-words { font-size: min(7.7vw, 8.9svh); }
 }
+@media (max-width: 760px) {
+  /* On a phone, a list: each app in its own picture, all four in one screen. */
+  .shot { display: none; }
+  .lineup { width: 100%; margin: 0; padding-inline: var(--pad); }
+  .lineup header { padding: 0; margin-bottom: 20px; }
+  .lineup ul { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .lineup li:first-child { grid-column: 1; }
+  .app { grid-template: 1fr auto auto 1fr / minmax(0, 45fr) minmax(0, 55fr); column-gap: 16px; align-content: center; padding: 0; line-height: 1.35; }
+  .app-alone { display: block; grid-row: 1 / span 4; width: 100%; height: auto; align-self: center; }
+  .app-name { gap: 10px; margin: 0 0 4px; align-self: end; }
+  .app-icon { width: 34px; }
+  .app-news { align-self: start; }
+}
 @media (max-width: 640px) {
   body { font-size: 17px; }
-  .band { padding-top: 14px; }
-    .band-intro { grid-row: 2; padding: 0 0 14px; }
-  .band, .mosaic { --word: 17.2vw; }
-  .wordmark { grid-row: 3; font-stretch: 104%; }
-  .mosaic { height: max(430px, calc(100svh - 17vw - 200px)); }
-  .tile.track path { stroke-width: 7px; }
-  .legend { font-size: 16px; }
   .segments button { padding: 8px 9px; font-size: 16px; }
-  .quiet { margin-left: 0; }
   .fit { font-size: calc((100cqw - 2 * var(--pad)) / var(--narrow)); font-stretch: 72%; margin-left: var(--narrow-left); }
   .strip { --col: 38px; }
   .strip tbody td { height: 96px; }

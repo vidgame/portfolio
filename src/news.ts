@@ -46,8 +46,8 @@ function draw(): void {
       li.append(link);
       return li;
     }));
-    const tile = document.querySelector(`.tile.${id} .tile-news`);
-    if (tile && changes[0]) tile.textContent = page.news.changed.replace("#", ago(changes[0].date));
+    const line = document.querySelector(`.app.${id} .app-news`);
+    if (line && changes[0]) line.textContent = page.news.changed.replace("#", ago(changes[0].date));
   }
   const [id, last] = Object.entries(news).flatMap(([id, [first]]) => first ? [[id, first] as const] : []).sort(([, a], [, b]) => a.date < b.date ? 1 : -1)[0] ?? [];
   const now = document.getElementById("now");

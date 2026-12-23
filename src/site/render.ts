@@ -4,11 +4,13 @@ import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { inset, sessions, spot } from "../lib/bench.ts";
 import { ink } from "../lib/fit.ts";
-import { layout } from "../lib/treemap.ts";
 import { en, fr, type Copy, type Lang, type ProjectId } from "./copy.ts";
 
 /** Where the page is published: search engines and shared links need the full address. */
 const SITE = "https://vidgame.github.io/portfolio/";
+
+/** Where each app is in the picture, in percent, and the size of its picture alone (for phones). */
+interface Lineup { ratio: [number, number]; apps: Record<ProjectId, { box: number[]; small: number; large: number; alone: [number, number] }> }
 
 interface Project { repo: string; public: boolean; bytes: number; files: number; tests: number; commits: number; days: [string, number][]; news: { sha: string; date: string; text: string }[]; release: { version: string; date: string } | null }
 
@@ -18,9 +20,6 @@ const ORDER: ProjectId[] = ["track", "letec", "voxline", "octet"];
 const LINES: ProjectId[] = ["letec", "track", "voxline", "octet"];
 
 const esc = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const megabytes = (n: number, lang: Lang) => n >= 1e6
-  ? `${(n / 1e6).toLocaleString(lang, { maximumFractionDigits: 1 })} ${lang === "fr" ? "Mo" : "MB"}`
-  : `${Math.round(n / 1000)} ${lang === "fr" ? "Ko" : "KB"}`;
 const date = (iso: string, lang: Lang) => new Date(`${iso}T12:00:00Z`)
   .toLocaleDateString(lang === "fr" ? "fr" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).replace(/^1 (?=.*\d{4}$)/, lang === "fr" ? "1er " : "1 ");
 
@@ -47,24 +46,31 @@ export function render(lang: Lang): { head: string; body: string } {
   const button = (href: string, label: string, kind = "") => `<a class="btn${kind}" href="${href}">${label}</a>`;
 
   const order = [...ORDER].sort((a, b) => projects[b].bytes - projects[a].bytes);
-  // Without scripts the map is still right: the boxes in percent, for a landscape screen.
-  const boxes = layout(order.map(id => projects[id].bytes), 200, 100);
-
-  const tile = (id: ProjectId, i: number) => {
-    const p = projects[id], box = boxes[i];
-    return `<a class="tile ${id}${box.y ? "" : " top"}" href="#${id}" data-id="${id}" data-word="${NAMES[id]}" data-bytes="${p.bytes}" data-commits="${p.commits}"
-      style="left:${box.x / 2}%;top:${box.y}%;width:${box.w / 2}%;height:${box.h}%">
-      <span class="tile-art" aria-hidden="true">${tileArt(id, order, boxes)}</span>
-      <span class="tile-top"><span class="tile-tag">${t.projects[id].tag}<span class="tile-news"></span></span>
-        <span class="tile-size" data-bytes-text="${megabytes(p.bytes, lang)}" data-commits-text="${t.map.commitsUnit(p.commits)}">${megabytes(p.bytes, lang)}</span></span>
-      <span class="tile-name">${NAMES[id]}</span></a>`;
-  };
+  // ---- the four apps on their devices (tools/lineup.py): one picture with the screens off, and each app's own screens over it
+  const { ratio, apps: shots } = json("../data/lineup.json") as Lineup;
+  const percent = ([x, y, w, h]: number[]) => `left:${x}%;top:${y}%;width:${w}%;height:${h}%`;
+  // Each name starts where its app starts in the picture.
+  const columns = ORDER.map((id, i) => `${(shots[id].box[0] - (i ? shots[ORDER[i - 1]].box[0] : 0)).toFixed(2)}%`).join(" ") + " 1fr";
+  const srcset = (name: string, small: number, large: number) => `src="${base}img/${name}-1600.webp" srcset="${base}img/${name}-1600.webp ${small}w, ${base}img/${name}.webp ${large}w"`;
+  const lineup = `<section class="apps" id="projects" aria-labelledby="projects-title"><div class="lineup" id="lineup" style="--left:${shots.track.box[0]}%;--right:${(100 - shots.octet.box[0] - shots.octet.box[2]).toFixed(2)}%;--columns:${columns}">
+    <header><h2 id="projects-title">${t.apps.title}</h2><p>${t.apps.text}</p></header>
+    <nav aria-labelledby="projects-title">
+      <div class="shot" style="aspect-ratio:${ratio[0]}/${ratio[1]}">
+        <img ${srcset("apps", 1600, ratio[0])} sizes="(max-width: 2000px) 110vw, 2200px" width="${ratio[0]}" height="${ratio[1]}" alt="${esc(t.apps.picture)}" loading="lazy" decoding="async">
+        ${ORDER.map(id => `<img class="lit ${id}" style="${percent(shots[id].box)}" ${srcset(`app-${id}`, shots[id].small, shots[id].large)} sizes="${Math.round(shots[id].box[2])}vw" alt="" loading="lazy" decoding="async">`).join("")}
+        ${ORDER.map(id => `<a class="hit ${id}" style="${percent(shots[id].box)}" href="#${id}" data-id="${id}" tabindex="-1" aria-hidden="true"></a>`).join("")}
+      </div>
+      <ul>${ORDER.map(id => `<li><a class="app ${id}" href="#${id}" data-id="${id}">
+        <img class="app-alone" src="${base}img/app-${id}-alone.webp" width="${shots[id].alone[0]}" height="${shots[id].alone[1]}" alt="" loading="lazy" decoding="async">
+        <span class="app-name"><img class="app-icon" src="${base}img/icon-${id}.webp" width="144" height="144" alt="" loading="lazy" decoding="async"><strong>${NAMES[id]}</strong></span>
+        <span>${t.projects[id].tag}</span><span class="app-where">${t.projects[id].runsOn}</span><span class="app-news">${projects[id].public ? "" : t.projects[id].unreleased}</span></a></li>`).join("")}</ul>
+    </nav></div></section>`;
 
   const facts = (id: ProjectId) => {
     const p = projects[id], c = t.projects[id];
     const list: [string, string][] = [
       [t.facts.version, p.release ? `${p.release.version}, ${lang === "fr" ? "le " : ""}${date(p.release.date, lang)}` : c.unreleased],
-      [t.facts.runsOn, c.runsOn], [t.facts.writtenIn, c.writtenIn], [t.facts.tests, t.map.tests(p.tests.toLocaleString(lang))],
+      [t.facts.runsOn, c.runsOn], [t.facts.writtenIn, c.writtenIn], [t.facts.tests, t.facts.testsCount(p.tests.toLocaleString(lang))],
     ];
     if (c.license) list.push([t.facts.license, c.license]);
     return `<dl class="facts wrap">${list.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
@@ -194,7 +200,7 @@ export function render(lang: Lang): { head: string; body: string } {
   const me = `<section class="me" id="moi">
     <nav class="me-nav wrap"><a href="https://github.com/vidgame">${t.github}</a><a href="${t.otherLang.href}" hreflang="${t.otherLang.lang}" lang="${t.otherLang.lang}">${t.otherLang.label}</a></nav>
     <div class="wrap me-words"><h1>${t.me.hello}</h1> <p>${t.me.line.replace(/\{(\w+)\}/g, (_, id) => chip(id as ProjectId))}</p></div>
-    <div class="wrap me-foot"><p>${t.me.how}</p><p class="now" id="now" hidden>${t.me.now} <a href="#map"></a><span lang="fr"></span></p><a class="btn" href="#map">${t.me.go}</a></div>
+    <div class="wrap me-foot"><p>${t.me.how}</p><p class="now" id="now" hidden>${t.me.now} <a href="#projects"></a><span lang="fr"></span></p><a class="btn" href="#projects">${t.me.go}</a></div>
     <figure class="work"><figcaption class="wrap"><strong>${t.me.commits(count.toLocaleString(lang), date(first, lang))}</strong></figcaption>
       <div class="work-days" role="img" aria-label="${t.me.activity}">${work.map(({ day, parts }, i) =>
         `<span style="--i:${i}" title="${date(day, lang)}${parts.map(([id, n]) => `, ${NAMES[id]} ${n}`).join("")}">${parts.map(([id, n]) => `<i class="${id}" style="height:${(100 * n / most).toFixed(2)}%"></i>`).join("")}</span>`).join("")}</div></figure>
@@ -203,22 +209,14 @@ export function render(lang: Lang): { head: string; body: string } {
   const body = `<a class="skip" href="#track">${t.skip}</a>
   <main>
   ${me}
-  <header class="band" id="map">
-    <h2 class="wordmark">vidgame</h2>
-    <p class="band-intro">${t.intro}</p>
-  </header>
-    <nav class="mosaic" id="mosaic" aria-label="${t.map.label}">${order.map(tile).join("")}</nav>
-    <div class="legend"><span id="by">${t.map.by}</span>
-      <div class="segments" id="metric" role="group" aria-labelledby="by">
-        <button type="button" data-metric="bytes" aria-pressed="true">${t.map.bytes}</button><button type="button" data-metric="commits" aria-pressed="false">${t.map.commits}</button><button type="button" data-metric="equal" aria-pressed="false">${t.map.equal}</button></div>
-      <button type="button" class="quiet" id="freeze" data-play="${t.map.play}" data-pause="${t.map.pause}">${t.map.pause}</button></div>
+  ${lineup}
     ${track}${letec}${voxline}${octet}${shared}
   </main>
   <footer class="end"><div class="wrap end-grid"><h2>${t.end.title}</h2><div><p>${t.end.text}</p>
       <div class="actions">${button("https://github.com/vidgame", t.end.profile)}${button("https://github.com/vidgame/portfolio", t.end.source, " line")}</div></div></div>
     <p class="wrap small">${t.end.credits} ${t.letec.credit}</p>
     <div class="scale" aria-hidden="true">${order.map(id => `<i class="${id}" style="flex:${(100 * projects[id].bytes / total).toFixed(2)}"></i>`).join("")}</div></footer>
-  <nav class="minimap" id="minimap" aria-label="${t.minimap}" hidden>${ORDER.map(id => `<a class="${id}" href="#${id}" title="${NAMES[id]}"><span class="sr">${NAMES[id]}</span></a>`).join("")}<a class="up" href="#map" aria-label="${t.back}">${t.backShort}</a></nav>
+  <nav class="minimap" id="minimap" aria-label="${t.minimap}" hidden>${ORDER.map(id => `<a class="${id}" href="#${id}" title="${NAMES[id]}"><span class="sr">${NAMES[id]}</span></a>`).join("")}<a class="up" href="#projects" aria-label="${t.back}">${t.backShort}</a></nav>
   <aside class="notice" id="notice" role="status" hidden><p>${t.news.since}</p><ul></ul><button type="button">${t.news.close}</button></aside>
   <script type="application/json" id="copy">${JSON.stringify({ lang, base, names: NAMES, news: t.news, octet: t.octet, failed: t.letec.failed, speakers: t.voxline.speakers }).replace(/</g, "\\u003c")}</script>`;
 
@@ -232,18 +230,6 @@ export function render(lang: Lang): { head: string; body: string } {
   <meta property="og:description" content="${esc(t.description)}"><meta property="og:image" content="${SITE}img/share.png">
   <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">`;
   return { head, body: lang === "fr" ? body.replace(/ ([:;?!»])/g, "\u00a0$1").replace(/« /g, "«\u00a0") : body };
-}
-
-/** What each tile shows behind its name. LETEC+ and Voxline are drawn by the scripts. */
-function tileArt(id: ProjectId, order: ProjectId[], still: { x: number; y: number; w: number; h: number }[]): string {
-  if (id === "track") {
-    return `<svg viewBox="0 0 1000 1000" preserveAspectRatio="none"><path pathLength="1" d="${curve(sessions.map((_, i) => spot(i).map(v => v * 1000)))}"/></svg>`;
-  }
-  if (id === "octet") {
-    return `<span class="mini">${order.map((other, i) =>
-      `<i class="${other}" style="left:${still[i].x / 2}%;top:${still[i].y}%;width:${still[i].w / 2}%;height:${still[i].h}%"></i>`).join("")}</span>`;
-  }
-  return `<canvas id="tile-${id}"></canvas>`;
 }
 
 /** Monotone curve through the points, as on Track's charts: it never goes past a real value. */

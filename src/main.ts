@@ -4,11 +4,11 @@ import "./styles/page.css";
 import "./styles/demos.css";
 import "./styles/track.css";
 import { gpu } from "./demos/gpu.ts";
-import { startMosaic } from "./mosaic.ts";
 import { startNews } from "./news.ts";
 import { byId, calm } from "./page.ts";
+import { startProjects } from "./projects.ts";
 
-startMosaic();
+startProjects();
 startNews();
 
 // Decided at once, because it changes the height of the page: with 3D, the scene of Track stays in place while one scrolls.
@@ -27,10 +27,10 @@ const near = new IntersectionObserver(seen => {
 }, { rootMargin: "900px 0px" });
 for (const id of Object.keys(demos)) near.observe(document.getElementById(id)!);
 
-/** The corner map appears once the big one has gone up, and shows where the reader is. All that is below counts as in view:
+/** The corner menu appears once the four apps have gone up, and shows where the reader is. All that is below counts as in view:
     a jump from the top of the page straight to a project is then noticed too. */
 const minimap = document.getElementById("minimap")!;
-new IntersectionObserver(seen => { minimap.hidden = seen.at(-1)!.isIntersecting; }, { rootMargin: "-80px 0px 1000000px" }).observe(document.getElementById("mosaic")!);
+new IntersectionObserver(seen => { minimap.hidden = seen.at(-1)!.isIntersecting; }, { rootMargin: "-80px 0px 1000000px" }).observe(document.getElementById("lineup")!);
 const here = new IntersectionObserver(seen => {
   for (const { isIntersecting, target } of seen) {
     const link = minimap.querySelector(`a[href="#${target.id}"]`)!;

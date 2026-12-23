@@ -1,4 +1,4 @@
-// Shows the TEC network and its vehicles: in LETEC+'s tile, and large in its section. The lines are pictures drawn
+// Shows the TEC network and its vehicles in LETEC+'s section. The lines are pictures drawn
 // elsewhere (netmap.ts), laid under the canvas and moved by the browser. Each frame only draws the vehicles.
 import { positions, type Network } from "./lib/network.ts";
 import { cartographer, METRO, NAVY, YELLOW, type Frame, type Loaded, type MapOrder } from "./netmap.ts";
@@ -48,8 +48,8 @@ async function elsewhere(url: string): Promise<Source> {
   } catch (error) { worker.terminate(); throw error; }
 }
 
-interface Look { labels: boolean; dots: number; /** Fill the canvas, even if the ends of the region are cut. */ cover: boolean;
-  /** Heights over which the map fades: from the top (start, end) and at the bottom. */ fade: (width: number) => [number, number, number] }
+/** Radius of a vehicle on the whole region, and height over which the map fades at the top and at the bottom. */
+const DOT = 2.1, FADE = 28;
 interface Sheet { el: HTMLCanvasElement; frame: Frame; w: number; h: number }
 
 /** Puts a picture on the page, at the size it was drawn for. */
@@ -72,7 +72,6 @@ export class NetView {
   readonly canvas: HTMLCanvasElement;
   readonly net: Network;
   private source: Source;
-  private look: Look;
   private seen: Float32Array;
   /** The whole region, and the last frame asked for: what is laid down while the camera moves. */
   private sheets = document.createElement("div");
@@ -88,11 +87,10 @@ export class NetView {
   /** Called when a new picture is ready and nothing else is about to draw. */
   onpicture = () => {};
 
-  constructor(canvas: HTMLCanvasElement, source: Source, look: Look) {
+  constructor(canvas: HTMLCanvasElement, source: Source) {
     this.canvas = canvas;
     this.source = source;
     this.net = source.net;
-    this.look = look;
     this.seen = new Float32Array(source.net.start.length * 3);
     this.sheets.className = "net-sheets";
     canvas.before(this.sheets);
@@ -100,11 +98,9 @@ export class NetView {
 
   /** The frame that shows the whole region in a canvas of this shape. */
   region(w = this.canvas.clientWidth, h = this.canvas.clientHeight): Frame {
-    const { width, height } = this.net, margin = this.look.cover ? 1.02 : 1.07;
-    const byWidth = width * margin, byHeight = height * margin * w / h;
-    const span = this.look.cover ? Math.min(byWidth, byHeight) : Math.max(byWidth, byHeight);
-    // Uncut, the region sits at the top: the clock goes under it, in the corner Wallonia leaves empty.
-    return { x: width / 2, y: this.look.cover ? height / 2 : span * h / w / 2 - height * (margin - 1) / 2, span };
+    const { width, height } = this.net, margin = 1.07, span = Math.max(width * margin, height * margin * w / h);
+    // The region sits at the top: the clock goes under it, in the corner Wallonia leaves empty.
+    return { x: width / 2, y: span * h / w / 2 - height * (margin - 1) / 2, span };
   }
 
   /** Heads for a frame (null: the whole region). `advance` then moves the camera. */
@@ -173,7 +169,7 @@ export class NetView {
     lay(this.close, this.progress < 1 ? this.progress * 1.6 - .6 : 1);
 
     ctx.clearRect(0, 0, w, h);
-    const radius = this.look.dots * Math.min(2.6, 1 + Math.log2(Math.max(1, zoom)) * .4);
+    const radius = DOT * Math.min(2.6, 1 + Math.log2(Math.max(1, zoom)) * .4);
     for (const metro of [0, 1]) {
       ctx.fillStyle = metro ? METRO : NAVY;
       ctx.beginPath();
@@ -188,13 +184,12 @@ export class NetView {
       }
       ctx.fill();
     }
-    if (this.look.labels) this.label(ctx, w, dpr, (x, y) => [(x - left) * scale, (y - top) * scale]);
+    this.label(ctx, w, dpr, (x, y) => [(x - left) * scale, (y - top) * scale]);
     this.fade(ctx, w, h);
     return count;
   }
 
   private fade(ctx: CanvasRenderingContext2D, w: number, h: number): void {
-    const [start, end, bottom] = this.look.fade(w);
     const veil = (from: number, to: number, y: number, height: number) => {
       const shade = ctx.createLinearGradient(0, from, 0, to);
       shade.addColorStop(0, YELLOW);
@@ -202,8 +197,8 @@ export class NetView {
       ctx.fillStyle = shade;
       ctx.fillRect(0, y, w, height);
     };
-    if (end) veil(start, end, 0, end);
-    if (bottom) veil(h, h - bottom, h - bottom, bottom);
+    veil(0, FADE, 0, FADE);
+    veil(h, h - FADE, h - FADE, FADE);
   }
 
   /** The names of the cities, above their centre or below it. A name with no room is left out. */

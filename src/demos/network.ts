@@ -17,7 +17,7 @@ export async function startNetwork(): Promise<void> {
   root.classList.remove("waiting");
   await document.fonts.load('750 17px "Anybody Variable"').catch(() => []);
 
-  const { net } = source, view = new NetView(canvas, source, { labels: true, dots: 2.1, cover: false, fade: () => [0, 28, 28] });
+  const { net } = source, view = new NetView(canvas, source);
   const time = byId<HTMLInputElement>("net-time"), clock = byId("net-clock"), counter = byId("net-count"), play = byId<HTMLButtonElement>("net-play");
   const number = new Intl.NumberFormat(page.lang);
   let minute = brusselsMinute(), playing = !calm.matches, vehicles = 0, said = "";
