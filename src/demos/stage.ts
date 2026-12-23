@@ -1,5 +1,6 @@
 // Track: one scene. Scrolling only moves the camera, from the plate to the whole bar, over about one screen: it never touches
-// the workouts. Those go by once on their own when the bar arrives, then belong to whoever slides along the curve.
+// the workouts. The curve lights up once when the bar arrives; the large number and the bar always speak of the same workout,
+// the last one, until someone slides along the curve to choose another.
 import { platesFor } from "../lib/e1rm.ts";
 import { inset, sessions, spot } from "../lib/bench.ts";
 import { byId, calm, page } from "../page.ts";
@@ -7,34 +8,44 @@ import type { Stage } from "./stage3d.ts";
 
 /** The share of the way at which the camera leaves and arrives. */
 const LEAVE = .04, ARRIVE = .82;
-/** How long the 72 workouts take to go by, in ms: under five seconds, so that nothing needs a pause button. */
-const FILM = 4600;
+/** How long the curve takes to light up, in ms: under five seconds, so that nothing needs a pause button. */
+const FILM = 3600;
 /** The screens stand side by side, to be swiped, where there is little width or no mouse (same rule in track.css). */
 const row = matchMedia("(max-aspect-ratio: 9/10), (hover: none)");
 const part = (value: number, from: number, to: number) => Math.max(0, Math.min(1, (value - from) / (to - from)));
 
 export async function startStage(context: WebGL2RenderingContext | null): Promise<void> {
   const root = byId("stage"), pin = root.querySelector<HTMLElement>(".stage-pin")!, day = byId<HTMLInputElement>("stage-day"), mark = byId("stage-mark"), curve = root.querySelector<HTMLElement>(".curve")!;
-  const lit = root.querySelector<SVGElement>(".curve-lit")!, date = byId("stage-date"), max = byId("stage-max"), sets = byId("stage-sets");
-  const number = new Intl.NumberFormat(page.lang, { maximumFractionDigits: 1 }), locale = page.lang === "fr" ? "fr" : "en-GB";
+  const lit = root.querySelector<SVGElement>(".curve-lit")!, date = byId("stage-date"), lifted = byId("stage-weight"), side = byId("stage-side"), max = byId("stage-max"), sets = byId("stage-sets");
+  const number = new Intl.NumberFormat(page.lang, { maximumFractionDigits: 2 }), locale = page.lang === "fr" ? "fr" : "en-GB";
   const long = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const kg = (value: number) => `${number.format(value)} kg`, fill = (el: HTMLElement, value: string) => { el.textContent = el.dataset.text!.replace("{}", value); };
+  const last = sessions.length - 1;
   let scene: Stage | null = null, shown = -1;
 
+  /** The lit part of the curve, its end and the estimate there, moved together so that they never part. Between two workouts, `at` is not whole. */
+  const light = (at: number) => {
+    const i = Math.floor(at), [x1, y1] = spot(i), [x2, y2] = spot(Math.min(last, i + 1)), x = x1 + (x2 - x1) * (at - i), y = y1 + (y2 - y1) * (at - i), across = inset(x);
+    lit.style.clipPath = `inset(-20% ${100 - across * 100}% -20% 0)`;
+    for (const { style } of [mark, max]) { style.left = `${across * 100}%`; style.top = `${y * 100}%`; }
+    max.style.setProperty("--x", String(x));
+    fill(max, kg(sessions[Math.round(at)].max));
+  };
+  /** A workout: its date, what was on the bar, its sets. */
   const show = (i: number) => {
+    light(i);
     if (i === shown) return;
-    const session = sessions[i], [x, y] = spot(i), when = long.format(new Date(`${session.date}T12:00:00Z`));
     shown = i;
+    const session = sessions[i], when = long.format(new Date(`${session.date}T12:00:00Z`)), [weight, reps] = session.sets[session.best];
     day.value = String(i);
-    day.setAttribute("aria-valuetext", `${when}, ${number.format(session.max)} kg`);
-    lit.style.clipPath = `inset(-20% ${100 - inset(x) * 100}% -20% 0)`;
-    mark.style.left = `${inset(x) * 100}%`;
-    mark.style.top = `${y * 100}%`;
+    day.setAttribute("aria-valuetext", `${when}, ${kg(weight)} × ${reps}, ${max.textContent}`);
     date.textContent = when;
     date.classList.toggle("record", session.record);
-    max.textContent = `${number.format(session.max)} kg`;
+    lifted.textContent = kg(weight);
+    fill(side, platesFor(weight).map(plate => number.format(plate)).join(" + "));
     sets.replaceChildren(...session.sets.map(([weight, reps], n) => {
       const el = document.createElement(n === session.best ? "strong" : "span");
-      el.textContent = `${number.format(weight)} kg × ${reps}`;
+      el.textContent = `${kg(weight)} × ${reps}`;
       return el;
     }));
   };
@@ -43,27 +54,33 @@ export async function startStage(context: WebGL2RenderingContext | null): Promis
   const live = () => root.classList.contains("live");
   const go = (share: number) => scrollTo({ top: start() + share * way(), behavior: "instant" });
 
-  // ---- the bar: it changes for the workout one stops on, never for those that go by
-  let plates = [20], resting = 0;
-  const weights = sessions.map(({ sets, best }) => sets[best][0]), summit = weights.indexOf(Math.max(...weights));
+  // ---- the bar: the large plate of the first picture, then the workout on display. It waits for a finger to rest.
+  const weights = sessions.map(({ sets, best }) => sets[best][0]);
+  let plates = [25], loaded = false, resting = 0;
   const load = (i: number) => {
+    loaded = true;
     plates = platesFor(weights[i]);
     scene?.load(plates, true);
-    if (sessions[i].record) scene?.flash();
+    if (!live()) picture(weights[i]);
+  };
+  /** Without 3D, there is one picture of the bar for each weight. */
+  const picture = (weight: number) => {
+    const change = (url: string) => url.replace(/track-bar-[\d.]+\d/, `track-bar-${weight}`), all = root.querySelector(".act-bar picture")!;
+    for (const source of all.querySelectorAll("source")) source.srcset = change(source.srcset);
+    const img = all.querySelector("img")!;
+    img.src = change(img.src);
   };
 
-  // ---- the workouts go by, once. The bar waits, then takes the heaviest weight, the first day it was lifted.
+  // ---- the curve lights up, once
   let film = 0, played = false;
   const stop = () => { played = true; cancelAnimationFrame(film); root.classList.remove("playing"); };
   const play = () => {
     played = true;
     root.classList.add("playing");
     const begin = performance.now();
-    let loaded = false;
     const next = (now: number) => {
-      const k = part(now - begin, 0, FILM), i = Math.round(k * (sessions.length - 1));
-      show(i);
-      if (i >= summit && !loaded) { loaded = true; load(summit); }
+      const k = part(now - begin, 0, FILM);
+      light(k * last);
       if (k < 1) film = requestAnimationFrame(next); else { stop(); scene?.flash(); }
     };
     film = requestAnimationFrame(next);
@@ -78,6 +95,7 @@ export async function startStage(context: WebGL2RenderingContext | null): Promis
     pin.style.setProperty("--second", String(part(at, .5, .78)));
     pin.classList.toggle("bar", at > .34);
     scene?.view(part(at, LEAVE, ARRIVE), root.classList.contains("ready"));
+    if (!loaded && at > .3) load(last);
     if (!played && at > .7 && pin.getBoundingClientRect().bottom > innerHeight * .5) play();
   };
   const queue = () => { if (!frame) frame = requestAnimationFrame(follow); };
@@ -85,16 +103,22 @@ export async function startStage(context: WebGL2RenderingContext | null): Promis
   if (live()) {
     addEventListener("scroll", queue, { passive: true });
     addEventListener("resize", queue);
-    show(0);
+    show(last);
+    light(0);
     follow();
-  } else show(sessions.length - 1);
-  const choose = (i: number) => { stop(); show(i); clearTimeout(resting); resting = window.setTimeout(load, 170, i); };
+  } else show(last);
+  const choose = (i: number) => {
+    stop();
+    show(i);
+    clearTimeout(resting);
+    resting = window.setTimeout(() => { load(i); if (sessions[i].record) scene?.flash(); }, 170);
+  };
   day.addEventListener("input", () => choose(Number(day.value)));
   // The slider itself only answers the keyboard and screen readers: under a finger it would move at every attempt to scroll.
   // Here a finger must go sideways, or tap; up and down is the page's.
   const pick = (x: number) => {
     const box = curve.getBoundingClientRect(), share = (x - box.left) / box.width;
-    choose(Math.round(part(share, inset(0), inset(1)) * (sessions.length - 1)));
+    choose(Math.round(part(share, inset(0), inset(1)) * last));
   };
   let held: { id: number; x: number; y: number; slides: boolean } | null = null;
   curve.addEventListener("pointerdown", event => {
@@ -122,7 +146,7 @@ export async function startStage(context: WebGL2RenderingContext | null): Promis
   startFilm();
 
   if (!context || !live()) return;
-  const flat = () => { scene = null; stop(); root.classList.remove("live", "ready"); show(sessions.length - 1); };
+  const flat = () => { scene = null; stop(); root.classList.remove("live", "ready"); show(last); };
   try {
     const { createStage } = await import("./stage3d.ts");
     scene = await createStage(byId<HTMLCanvasElement>("stage-canvas"), context);

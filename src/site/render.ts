@@ -106,13 +106,13 @@ export function render(lang: Lang): { head: string; body: string } {
         <div class="wrap act-words"><h2><span class="sr">${NAMES.track}. </span>${t.track.first}</h2><p>${t.projects.track.lead}</p>
           <div class="actions">${button(`${github("track")}/releases/latest`, t.track.apk)}${button("https://vidgame.github.io/Track/", t.track.web, " line")}</div>
           <a class="film-open" id="film-open" href="${base}video/track-${lang}.mp4">${t.track.film}</a></div></div>
-      <div class="act act-bar">${still("bar", t.track.stills[1])}
+      <div class="act act-bar">${still("bar-75", t.track.stills[1])}
         <div class="curve"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><path d="${line}"/></svg>
           <svg class="curve-lit" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">${`<path d="${line}"/>`.repeat(6)}</svg>
-          <i id="stage-mark" aria-hidden="true"></i>
           <input type="range" id="stage-day" min="0" max="${sessions.length - 1}" value="${sessions.length - 1}" aria-label="${t.track.dayLabel}"></div>
         <div class="wrap read"><h3>${t.track.second}</h3><p class="read-date" id="stage-date" data-record="${t.track.record}"></p>
-          <p class="read-max"><output id="stage-max" for="stage-day"></output> <span>${t.track.estimated}</span></p><p class="read-sets" id="stage-sets"></p></div>
+          <p class="read-max"><output id="stage-weight" for="stage-day"></output> <span id="stage-side" data-text="${t.track.side}"></span></p><p class="read-sets" id="stage-sets"></p></div>
+        <div class="curve-tag" aria-hidden="true"><i id="stage-mark"></i><b id="stage-max" data-text="${t.track.estimated}"></b></div>
         <p class="stage-hint">${t.track.hint}</p></div>
     </div></div>
     <dialog class="film" id="film" aria-label="${t.track.film}"><video src="${base}video/track-${lang}.mp4" poster="${base}img/track-film-${lang}.webp" width="720" height="1280" preload="none" controls playsinline></video>

@@ -32,7 +32,7 @@ export interface Copy {
   facts: { version: string; runsOn: string; writtenIn: string; tests: string; license: string; };
   code: string;
   projects: Record<ProjectId, ProjectCopy>;
-  track: { apk: string; web: string; film: string; close: string; first: string; second: string; hint: string; estimated: string; record: string; dayLabel: string; stills: [string, string]; showsLabel: string; shows: [word: string, text: string, alt: string][]; note: string };
+  track: { apk: string; web: string; film: string; close: string; first: string; second: string; hint: string; /** {} stands for the value. */ estimated: string; side: string; record: string; dayLabel: string; stills: [string, string]; showsLabel: string; shows: [word: string, text: string, alt: string][]; note: string };
   letec: { apk: string; web: string; mapLabel: string; running: string; time: string; play: string; pause: string; region: string; places: string; loading: string; failed: string; day: string; credit: string; unofficial: string; screens: [string, string][]; screensLabel: string; screensNote: string };
   voxline: { soon: string; released: string; play: string; pause: string; timeline: string; language: string; original: string; english: string; both: string; speakers: [string, string]; hint: string; shot: string; shotAlt: string };
   octet: { demo: string; back: string; map: string; list: string; files: string; root: string; other: string; items: [string, string]; name: string; size: string; share: string; copy: string; copied: string; select: string };
@@ -106,9 +106,9 @@ export const fr: Copy = {
   track: {
     apk: "Télécharger l’APK", web: "Ouvrir la version web", film: "Voir le film, 30 secondes", close: "Fermer",
     first: "Chaque série compte.", second: "Track les retient toutes.",
-    hint: "Track garde la meilleure série de chaque séance et l’estime sur une répétition. Glissez le long de la courbe : la barre se charge comme ce jour-là.",
-    estimated: "estimés sur une répétition", record: "Record", dayLabel: "Séance",
-    stills: ["Un disque noir de 20 kg avec le logo de Track en acier et deux éclairs cyan", "La barre entière, chargée, sur un sol de salle de sport"],
+    hint: "La courbe : le maximum que Track estime sur une répétition. Glissez dessus, et la barre se charge comme ce jour-là.",
+    estimated: "{} estimés", side: "Barre de 20 kg, {} par côté", record: "Record", dayLabel: "Séance",
+    stills: ["Un disque noir de 25 kg avec le logo de Track en acier et deux éclairs cyan", "La barre entière, chargée, sur un sol de salle de sport"],
     showsLabel: "Écrans de Track",
     shows: [
       ["Progression", "Séance après séance, la courbe et le 1RM estimé de chaque exercice.", "Le développé couché dans Track : courbe sur trois mois, 97,5 kg, et historique"],
@@ -239,9 +239,9 @@ export const en: Copy = {
   track: {
     apk: "Download the APK", web: "Open the web version", film: "Watch the film, 30 seconds", close: "Close",
     first: "Every set counts.", second: "Track remembers them all.",
-    hint: "Track keeps the best set of each workout and estimates it for a single rep. Slide along the curve: the bar is loaded as it was that day.",
-    estimated: "estimated for a single rep", record: "Record", dayLabel: "Workout",
-    stills: ["A black 20 kg plate with the logo of Track in steel and two cyan lightning bolts", "The whole bar, loaded, on the floor of a gym"],
+    hint: "The curve: the one-rep maximum estimated by Track. Slide along it, and the bar is loaded as it was that day.",
+    estimated: "{} estimated", side: "20 kg bar, {} a side", record: "Record", dayLabel: "Workout",
+    stills: ["A black 25 kg plate with the logo of Track in steel and two cyan lightning bolts", "The whole bar, loaded, on the floor of a gym"],
     showsLabel: "Screens of Track",
     shows: [
       ["Progress", "Workout after workout, the curve and the estimated 1RM of each exercise.", "The bench press in Track: curve over three months, 97.5 kg, and history"],

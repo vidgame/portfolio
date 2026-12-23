@@ -22,7 +22,7 @@
 .live.ready canvas { opacity: 1; }
 .live.ready .act-plate picture { visibility: hidden; }
 .live .act-words { opacity: var(--first, 1); translate: 0 calc((1 - var(--first, 1)) * -40px); }
-.live :is(.curve, .read, .stage-hint) { opacity: var(--second, 0); }
+.live :is(.curve, .curve-tag, .read, .stage-hint) { opacity: var(--second, 0); }
 .live .bar .act-words > *, .live .stage-pin:not(.bar) :is(.curve, .stage-hint) { pointer-events: none; }
 
 .act-words { position: absolute; inset: 0; z-index: 3; display: grid; align-content: center; justify-items: start; gap: clamp(18px, 2.2vw, 34px); pointer-events: none; }
@@ -35,9 +35,10 @@
 .film-open:hover { color: var(--track); }
 
 /* The 72 workouts, in neon behind the bar. */
-.curve { position: absolute; left: 0; right: 0; top: 14%; height: 46%; z-index: 1; }
+.curve { position: absolute; left: 0; right: 0; top: 16.5%; height: 45%; z-index: 1; }
 .curve svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke-linejoin: round; stroke-linecap: round; }
 .curve path { vector-effect: non-scaling-stroke; stroke: #34373d; stroke-width: 3px; }
+.playing .curve-lit { will-change: clip-path; }
 .curve-lit path { stroke: var(--track); stroke-width: 58px; opacity: .035; }
 .curve-lit path:nth-child(2) { stroke-width: 42px; opacity: .05; }
 .curve-lit path:nth-child(3) { stroke-width: 28px; opacity: .08; }
@@ -47,17 +48,18 @@
 #stage-mark { position: absolute; width: 20px; height: 20px; translate: -50% -50%; border-radius: 50%; background: #e9fcff; box-shadow: 0 0 0 7px rgb(6 182 212 / .45), 0 0 46px 22px rgb(6 182 212 / .5); }
 .curve { cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .curve::after { content: ""; position: absolute; inset: -30px 0 -20px; }
-.playing .curve-lit { transition: clip-path .09s linear; }
-.playing #stage-mark { transition: left .09s linear, top .09s linear; }
 .curve input { position: absolute; inset: 0 2.5% 0 1%; width: 96.5%; height: 100%; opacity: 0; pointer-events: none; }
-.curve:has(input:focus-visible) #stage-mark { outline: 3px solid #fff; outline-offset: 10px; }
+.stage-pin:has(#stage-day:focus-visible) #stage-mark { outline: 3px solid #fff; outline-offset: 10px; }
 
+/* The estimate goes ahead of the light, at its height; near the right edge it rises above it and folds back, to stay on the page. */
+.curve-tag { position: absolute; left: 0; right: 0; top: 16.5%; height: 45%; z-index: 3; pointer-events: none; }
+#stage-max { position: absolute; --up: clamp(0, (var(--x) - .72) * 10, 1); --back: clamp(0, (var(--x) - .82) * 5.56, 1); translate: calc((1 - var(--back)) * 22px - var(--back) * 93%) calc(-50% - var(--up) * (50% + 20px)); padding: 3px 11px 4px; border-radius: 8px; background: var(--track); color: var(--night); font-size: 17px; font-weight: 700; line-height: 1.4; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .read { position: absolute; z-index: 3; left: 0; right: 0; top: clamp(26px, 7svh, 84px); pointer-events: none; }
 .read h3 { font: 850 clamp(26px, 2.5vw, 46px)/1.04 var(--title); font-stretch: 78%; }
 .read-date { margin-top: clamp(14px, 3.4svh, 40px); font-weight: 600; }
 .read-date::first-letter { text-transform: capitalize; }
 .read-date.record::after { content: attr(data-record); margin-left: 12px; padding: 2px 9px 3px; background: var(--track); color: var(--night); }
-.read-max output { display: block; min-height: .86em; font: 900 clamp(76px, min(10.4vw, 19svh), 210px)/.86 var(--title); font-stretch: 70%; white-space: nowrap; font-variant-numeric: tabular-nums; margin-top: .1em; }
+.read-max output { display: block; min-height: .86em; font: 900 clamp(76px, min(10.4vw, 19svh), 210px)/.86 var(--title); font-stretch: 70%; white-space: nowrap; font-variant-numeric: tabular-nums; margin-top: .1em; padding-bottom: .09em; }
 .read-max span { font-weight: 600; }
 .read-sets { display: flex; gap: 6px 20px; margin-top: 10px; font-variant-numeric: tabular-nums; color: #a9aeb6; }
 .read-sets strong { color: var(--track); font-weight: 750; }
@@ -115,7 +117,9 @@
   .act-words > * { max-width: 620px; }
   .act-words h2 { max-width: none; font-size: clamp(50px, 14.6vw, 130px); }
   .act-plate::after { inset: 34% 0 0; background: linear-gradient(transparent, rgb(9 9 11 / .9) 42%, var(--night)); }
-  .curve { top: 34%; height: 21%; }
+  /* Right under the numbers, whatever the height of the screen: their own sizes, added up, and room for the tag. */
+  .curve, .curve-tag { top: calc(clamp(26px, 7svh, 84px) + clamp(14px, 3.4svh, 40px) + 1.05 * clamp(76px, 25vw, 190px) + 164px); height: 15%; }
+  #stage-max { translate: calc(var(--x) * -91% - 2%) calc(-100% - 20px); }
   .read-max output { font-size: clamp(76px, 25vw, 190px); }
   .stage-hint { bottom: 84px; right: var(--pad); font-size: 15px; }
   .shows > .wrap { grid-template-columns: minmax(0, 1fr); }

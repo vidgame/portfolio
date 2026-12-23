@@ -35,7 +35,8 @@ qui bouge. Les textes des deux langues sont dans `src/site/copy.ts`.
   se fige donc pas pendant un zoom.
 - **Scène de Track** (`src/demos/stage.ts`, `src/demos/stage3d.ts`) : three.js, chargé seulement à l’approche de la section, et
   seulement avec une vraie carte graphique (`src/demos/gpu.ts`). Le défilement ne fait que reculer la caméra, il ne change
-  jamais la séance ; rien n’est redessiné quand rien ne bouge. Sans 3D ou avec les animations réduites, deux images fixes (`public/img/track-plate*.webp`, `track-bar*.webp`).
+  jamais la séance ; rien n’est redessiné quand rien ne bouge. Sans 3D ou avec les animations
+  réduites, des images fixes : `track-plate*.webp`, et une `track-bar-*.webp` par charge.
 - **Logo de Track** (`src/data/track-logo.ts`) : tracé à partir de `logo.png` de l’app, mis en relief sur les disques. Le film
   (`public/video/`) et les slogans viennent du site officiel de Track.
 - **Couleurs** : celles des apps. Track : argent `#d3d7de` (icône), nuit `#09090b`, cyan `#06b6d4`, violet `#b47af9` (records), orange `#f97316` (repos).

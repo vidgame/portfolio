@@ -248,8 +248,8 @@ export async function createStage(canvas: HTMLCanvasElement, context: WebGL2Rend
     return model.clone();
   };
 
-  // Plates never cross: those that leave are out of the picture before the next ones come in.
-  interface Loaded { weight: number; pair: [Group, Group]; at: number; goal: number; speed: number }
+  // A plate never leaves to make room for another: it changes where it is. Only plates in excess go, only missing ones come.
+  interface Loaded { weight: number; pair: [Group, Group]; at: number; goal: number; speed: number; /** Its size against its true one, while it changes. */ size: number }
   let wanted: number[] = [], shown: Loaded[] = [], leaving: Loaded[] = [], frame = 0, last = 0, glow = 0, progress = 0, goalProgress = 0, stale = false;
   /** Far enough along the bar to be outside the picture: the wider the window, the further. */
   const away = () => Math.max(2.1, 2.3 * width / height);
@@ -274,7 +274,7 @@ export async function createStage(canvas: HTMLCanvasElement, context: WebGL2Rend
 
   const render = () => {
     stale = false;
-    for (const { pair, at } of [...shown, ...leaving]) pair.forEach((g, i) => { g.position.x = i ? at : -at; });
+    for (const { pair, at, size } of [...shown, ...leaving]) pair.forEach((g, i) => { g.position.x = i ? at : -at; g.scale.set(1, size, size); });
     light.emissiveIntensity = .2 + glow * 1.1;
     for (const lamp of neon) lamp.intensity = 1.9 + glow * 4;
     frameShot();
@@ -285,10 +285,8 @@ export async function createStage(canvas: HTMLCanvasElement, context: WebGL2Rend
     const seconds = Math.min(.05, last ? (now - last) / 1000 : .016), k = 1 - Math.exp(-seconds * 10);
     last = now;
     let moving = false;
-    for (const item of shown) if (item.at !== item.goal) {
-      item.at = Math.abs(item.goal - item.at) < .0008 ? item.goal : item.at + (item.goal - item.at) * k;
-      moving = true;
-    }
+    const ease = (value: number, goal: number) => { if (value !== goal) moving = true; return Math.abs(goal - value) < .0008 ? goal : value + (goal - value) * k; };
+    for (const item of shown) { item.at = ease(item.at, item.goal); item.size = ease(item.size, 1); }
     if (leaving.length) {
       moving = true;
       for (const item of leaving) { item.speed += 20 * seconds; item.at += item.speed * seconds; }
@@ -303,22 +301,34 @@ export async function createStage(canvas: HTMLCanvasElement, context: WebGL2Rend
   };
   const wake = () => { stale = true; if (!frame) frame = requestAnimationFrame(step); };
 
+  const pairOf = (weight: number) => {
+    const pair = [plate(weight), plate(weight)] as [Group, Group];
+    pair.forEach((g, i) => { g.rotation.x = i ? 0 : -.5; bar.add(g); });
+    return pair;
+  };
   /** Puts on the bar the plates that are wanted and not there yet, the inner ones first. */
   const enter = (animated: boolean) => {
-    let edge = shown.reduce((x, { weight }) => x + SIZES[weight][1] + .002, COLLAR + .016);
-    wanted.slice(shown.length).forEach((weight, n) => {
-      const goal = edge + SIZES[weight][1] / 2, pair = [plate(weight), plate(weight)] as [Group, Group];
-      edge += SIZES[weight][1] + .002;
-      pair.forEach((g, i) => { g.rotation.x = i ? 0 : -.5; bar.add(g); });
-      shown.push({ weight, pair, at: animated ? away() + n * .5 : goal, goal, speed: 0 });
-    });
+    wanted.slice(shown.length).forEach((weight, n) => shown.push({ weight, pair: pairOf(weight), at: away() + n * .5, goal: 0, speed: 0, size: 1 }));
+    let edge = COLLAR + .016;
+    for (const item of shown) {
+      const thickness = SIZES[item.weight][1];
+      item.goal = edge + thickness / 2;
+      edge += thickness + .002;
+      if (!animated) { item.at = item.goal; item.size = 1; }
+    }
   };
   const load = (plates: number[], animated: boolean) => {
     if (plates.join() === wanted.join()) return;
     wanted = plates;
-    let same = 0;
-    while (same < plates.length && shown[same]?.weight === plates[same]) same++;
-    leaving.push(...shown.splice(same).map(item => ({ ...item, speed: 0 })));
+    leaving.push(...shown.splice(plates.length).map(item => ({ ...item, speed: 0 })));
+    shown.forEach((item, i) => {
+      const weight = plates[i];
+      if (item.weight === weight) return;
+      item.pair.forEach(g => g.removeFromParent());
+      item.pair = pairOf(weight);
+      item.size *= SIZES[item.weight][0] / SIZES[weight][0];
+      item.weight = weight;
+    });
     if (!animated) { for (const { pair } of leaving) pair.forEach(g => g.removeFromParent()); leaving = []; }
     if (!leaving.length) enter(animated);
     wake();
@@ -333,7 +343,7 @@ export async function createStage(canvas: HTMLCanvasElement, context: WebGL2Rend
     render();
   };
   // One plate of each kind, so that every program is ready before the first picture.
-  const samples = [plate(20), plate(2.5)];
+  const samples = [plate(25), plate(2.5)];
   await breathe();
   bar.add(...samples);
   await renderer.compileAsync(scene, camera);
