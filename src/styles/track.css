@@ -1,4 +1,4 @@
-/* Track lives in the world of its own film: night, steel, neon. The silver of its icon stays outside, on the map. */
+/* Track lives in the world of its own film: night, steel, neon. The silver of its icon stays outside, in the presentation and the corner menu. */
 .world.track { --bg: var(--night); --fg: #f4f5f7; --violet: #b47af9; --orange: #f97316; }
 .track .btn:not(.line) { --btn: var(--track); background: var(--btn); border-color: var(--btn); color: var(--night); }
 .track .btn:not(.line):hover { background: var(--night); color: var(--btn); }
@@ -12,6 +12,7 @@
 .act { position: relative; height: 100svh; min-height: 620px; }
 .act picture { display: contents; }
 .act picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; -webkit-mask: linear-gradient(#000 82%, transparent); mask: linear-gradient(#000 82%, transparent); }
+.act-plate picture img { object-position: 50% 0; } /* the top of the plate is never cut under the name */
 .stage canvas { display: none; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .5s; -webkit-mask: linear-gradient(#000 82%, transparent); mask: linear-gradient(#000 82%, transparent); }
 
 .live.stage { height: 220svh; }
@@ -27,7 +28,7 @@
 
 .act-words { position: absolute; inset: 0; z-index: 3; display: grid; align-content: center; justify-items: start; gap: clamp(18px, 2.2vw, 34px); pointer-events: none; }
 .act-words > * { pointer-events: auto; max-width: min(36vw, 620px); }
-.act-words h2 { font: 900 clamp(48px, min(7.6vw, 15svh), 168px)/.88 var(--title); font-stretch: 72%; letter-spacing: -.005em; text-wrap: balance; max-width: 38vw; }
+.act-words h3 { font: 900 clamp(48px, min(7.6vw, 15svh), 168px)/.88 var(--title); font-stretch: 72%; letter-spacing: -.005em; text-wrap: balance; max-width: 38vw; }
 .act-words p { font-size: clamp(18px, 1.35vw, 23px); }
 /* Words stay readable on the speckled floor. */
 .act-plate::after { content: ""; position: absolute; inset: 0; z-index: 2; background: linear-gradient(90deg, rgb(9 9 11 / .88), rgb(9 9 11 / .8) 26%, transparent 44%); pointer-events: none; opacity: var(--first, 1); }
@@ -115,7 +116,7 @@
 @media (max-aspect-ratio: 9/10) {
   .act-words { align-content: end; gap: 14px; padding-bottom: clamp(76px, 9.4svh, 120px); }
   .act-words > * { max-width: 620px; }
-  .act-words h2 { max-width: none; font-size: clamp(50px, 14.6vw, 130px); }
+  .act-words h3 { max-width: none; font-size: clamp(50px, 14.6vw, 130px); }
   .act-plate::after { inset: 34% 0 0; background: linear-gradient(transparent, rgb(9 9 11 / .9) 42%, var(--night)); }
   /* Right under the numbers, whatever the height of the screen: their own sizes, added up, and room for the tag. */
   .curve, .curve-tag { top: calc(clamp(26px, 7svh, 84px) + clamp(14px, 3.4svh, 40px) + 1.05 * clamp(76px, 25vw, 190px) + 164px); height: 15%; }

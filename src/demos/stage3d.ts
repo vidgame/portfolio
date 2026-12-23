@@ -262,14 +262,16 @@ export async function createStage(canvas: HTMLCanvasElement, context: WebGL2Rend
     const mix = (a: number, b: number) => a + (b - a) * k;
     // Angle around the bar (0: from the front, 90: from its end), height of the eye, distance.
     const angle = mix(tall ? 75 : 71, tall ? 60 : 50) * Math.PI / 180, rise = mix(7, 13) * Math.PI / 180;
-    const distance = mix(tall ? .9 / Math.max(.4, aspect) : Math.max(1.12, 1.75 / aspect), tall ? 2.62 / Math.max(.4, aspect) : Math.max(2.95, 4.7 / aspect));
+    // Upright, the whole plate stands just under the name of the app: as wide as the screen, .551 being its radius seen from 1 m away.
+    const face = Math.max(1.9, 1.06 / Math.max(.4, aspect));
+    const distance = mix(tall ? face : Math.max(1.12, 1.75 / aspect), tall ? 2.62 / Math.max(.4, aspect) : Math.max(2.95, 4.7 / aspect));
     from.set(.74, .225, 0);
     to.set(tall ? .2 : .1, .17, 0);
     target.lerpVectors(from, to, k);
     camera.position.set(target.x + Math.sin(angle) * Math.cos(rise) * distance, target.y + Math.sin(rise) * distance, target.z + Math.cos(angle) * Math.cos(rise) * distance);
     camera.lookAt(target);
     camera.aspect = aspect;
-    camera.setViewOffset(width, height, mix(tall ? 0 : -.21 * width, tall ? 0 : -.05 * width), mix(tall ? .24 * height : 0, tall ? -.17 * height : -.22 * height), width, height);
+    camera.setViewOffset(width, height, mix(tall ? 0 : -.21 * width, tall ? 0 : -.05 * width), mix(tall ? .5 * height - .551 * height / face - .04 * width : 0, tall ? -.17 * height : -.22 * height), width, height);
   };
 
   const render = () => {

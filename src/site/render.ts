@@ -106,10 +106,11 @@ export function render(lang: Lang): { head: string; body: string } {
   const tones = ["cyan", "violet", "orange", "cyan", "white"], files = ["chart", "records", "timer", "home", "desk"];
   const signal = `<svg viewBox="0 0 52 14" aria-hidden="true"><path d="M0 14 14 0v14zM19 5a12 12 0 0 1 16 0l-8 9zM41 2h2V0h4v2h2v12h-8z"/></svg>`;
   const track = `<section class="world track" id="track" aria-label="${NAMES.track}">
+    <header class="world-head wrap">${heading("track")}</header>
     <div class="stage" id="stage"><div class="stage-pin">
       <canvas id="stage-canvas" aria-hidden="true"></canvas>
       <div class="act act-plate">${still("plate", t.track.stills[0])}
-        <div class="wrap act-words"><h2><span class="sr">${NAMES.track}. </span>${t.track.first}</h2><p>${t.projects.track.lead}</p>
+        <div class="wrap act-words"><h3>${t.track.first}</h3><p>${t.projects.track.lead}</p>
           <div class="actions">${button(`${github("track")}/releases/latest`, t.track.apk)}${button("https://vidgame.github.io/Track/", t.track.web, " line")}</div>
           <a class="film-open" id="film-open" href="${base}video/track-${lang}.mp4">${t.track.film}</a></div></div>
       <div class="act act-bar">${still("bar-75", t.track.stills[1])}
