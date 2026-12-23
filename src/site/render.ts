@@ -54,7 +54,7 @@ export function render(lang: Lang): { head: string; body: string } {
   const percent = ([x, y, w, h]: number[]) => `left:${x}%;top:${y}%;width:${w}%;height:${h}%`;
   // Each name starts where its app starts in the picture.
   const columns = ORDER.map((id, i) => `${(shots[id].box[0] - (i ? shots[ORDER[i - 1]].box[0] : 0)).toFixed(2)}%`).join(" ") + " 1fr";
-  const own = (id: ProjectId) => `app-${id}`;
+  const own = (id: ProjectId) => id === "track" && lang === "en" ? "app-track-en" : `app-${id}`; // the only app with screens in English
   const srcset = (name: string, small: number, large: number) => `src="${base}img/${name}-1600.webp" srcset="${base}img/${name}-1600.webp ${small}w, ${base}img/${name}.webp ${large}w"`;
   const lineup = `<section class="apps" id="projects" aria-labelledby="projects-title"><div class="lineup" id="lineup" style="--left:${shots.track.box[0]}%;--right:${(100 - shots.octet.box[0] - shots.octet.box[2]).toFixed(2)}%;--columns:${columns}">
     <header><h2 id="projects-title">${t.apps.title}</h2><p>${t.apps.text}</p></header>
