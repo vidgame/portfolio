@@ -248,9 +248,11 @@ export async function createStage(canvas: HTMLCanvasElement, context: WebGL2Rend
     return model.clone();
   };
 
-  interface Loaded { weight: number; pair: [Group, Group]; at: number; goal: number }
-  let shown: Loaded[] = [], leaving: Loaded[] = [], frame = 0, last = 0, glow = 0, progress = 0, goalProgress = 0, stale = false;
-  const AWAY = COLLAR + SLEEVE + .75;
+  // Plates never cross: those that leave are out of the picture before the next ones come in.
+  interface Loaded { weight: number; pair: [Group, Group]; at: number; goal: number; speed: number }
+  let wanted: number[] = [], shown: Loaded[] = [], leaving: Loaded[] = [], frame = 0, last = 0, glow = 0, progress = 0, goalProgress = 0, stale = false;
+  /** Far enough along the bar to be outside the picture: the wider the window, the further. */
+  const away = () => Math.max(2.1, 2.3 * width / height);
 
   // ---- camera: from the face of the near plate to the whole bar
   let width = 0, height = 0;
@@ -280,33 +282,45 @@ export async function createStage(canvas: HTMLCanvasElement, context: WebGL2Rend
   };
   const step = (now: number) => {
     frame = 0;
-    const seconds = Math.min(.05, last ? (now - last) / 1000 : .016), k = 1 - Math.exp(-seconds * 13);
+    const seconds = Math.min(.05, last ? (now - last) / 1000 : .016), k = 1 - Math.exp(-seconds * 10);
     last = now;
     let moving = false;
-    const ease = (value: number, goal: number) => { if (Math.abs(goal - value) < .0008) return goal; moving = true; return value + (goal - value) * k; };
-    for (const item of [...shown, ...leaving]) item.at = ease(item.at, item.goal);
-    leaving = leaving.filter(item => item.at < AWAY - .12 || void item.pair.forEach(g => g.removeFromParent()));
+    for (const item of shown) if (item.at !== item.goal) {
+      item.at = Math.abs(item.goal - item.at) < .0008 ? item.goal : item.at + (item.goal - item.at) * k;
+      moving = true;
+    }
+    if (leaving.length) {
+      moving = true;
+      for (const item of leaving) { item.speed += 20 * seconds; item.at += item.speed * seconds; }
+      leaving = leaving.filter(item => item.at < away() || void item.pair.forEach(g => g.removeFromParent()));
+      if (!leaving.length) enter(true);
+    }
     // The camera follows the scroll with a little weight: a mouse wheel moves in jumps.
     if (Math.abs(goalProgress - progress) > .0004) { progress += (goalProgress - progress) * (1 - Math.exp(-seconds * 11)); moving = true; } else if (progress !== goalProgress) { progress = goalProgress; stale = true; }
-    if (glow > .01) { glow *= Math.exp(-seconds * 3.2); moving = true; } else glow = 0;
+    if (glow > .01) { glow *= Math.exp(-seconds * 3.2); moving = true; } else if (glow) { glow = 0; stale = true; }
     if (moving || stale) render();
     if (moving) frame = requestAnimationFrame(step); else last = 0;
   };
   const wake = () => { stale = true; if (!frame) frame = requestAnimationFrame(step); };
 
-  const load = (plates: number[], animated: boolean) => {
-    let same = 0;
-    while (same < plates.length && shown[same]?.weight === plates[same]) same++;
-    if (same === plates.length && same === shown.length) return;
-    for (const item of shown.splice(same)) { item.goal = AWAY; leaving.push(item); }
+  /** Puts on the bar the plates that are wanted and not there yet, the inner ones first. */
+  const enter = (animated: boolean) => {
     let edge = shown.reduce((x, { weight }) => x + SIZES[weight][1] + .002, COLLAR + .016);
-    for (const weight of plates.slice(same)) {
+    wanted.slice(shown.length).forEach((weight, n) => {
       const goal = edge + SIZES[weight][1] / 2, pair = [plate(weight), plate(weight)] as [Group, Group];
       edge += SIZES[weight][1] + .002;
       pair.forEach((g, i) => { g.rotation.x = i ? 0 : -.5; bar.add(g); });
-      shown.push({ weight, pair, at: animated ? AWAY : goal, goal });
-    }
+      shown.push({ weight, pair, at: animated ? away() + n * .5 : goal, goal, speed: 0 });
+    });
+  };
+  const load = (plates: number[], animated: boolean) => {
+    if (plates.join() === wanted.join()) return;
+    wanted = plates;
+    let same = 0;
+    while (same < plates.length && shown[same]?.weight === plates[same]) same++;
+    leaving.push(...shown.splice(same).map(item => ({ ...item, speed: 0 })));
     if (!animated) { for (const { pair } of leaving) pair.forEach(g => g.removeFromParent()); leaving = []; }
+    if (!leaving.length) enter(animated);
     wake();
   };
 

@@ -18,11 +18,11 @@ export async function startStage(context: WebGL2RenderingContext | null): Promis
   const lit = root.querySelector<SVGElement>(".curve-lit")!, date = byId("stage-date"), max = byId("stage-max"), sets = byId("stage-sets");
   const number = new Intl.NumberFormat(page.lang, { maximumFractionDigits: 1 }), locale = page.lang === "fr" ? "fr" : "en-GB";
   const long = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-  let scene: Stage | null = null, shown = -1, flashed = 0;
+  let scene: Stage | null = null, shown = -1;
 
   const show = (i: number) => {
     if (i === shown) return;
-    const session = sessions[i], [x, y] = spot(i), when = long.format(new Date(`${session.date}T12:00:00Z`)), forward = i > shown && shown >= 0;
+    const session = sessions[i], [x, y] = spot(i), when = long.format(new Date(`${session.date}T12:00:00Z`));
     shown = i;
     day.value = String(i);
     day.setAttribute("aria-valuetext", `${when}, ${number.format(session.max)} kg`);
@@ -37,31 +37,37 @@ export async function startStage(context: WebGL2RenderingContext | null): Promis
       el.textContent = `${number.format(weight)} kg × ${reps}`;
       return el;
     }));
-    // The lightning lights up at a record, but never flickers.
-    if (session.record && forward && performance.now() - flashed > 900) { flashed = performance.now(); scene?.flash(); }
   };
 
   const way = () => Math.max(1, root.offsetHeight - pin.offsetHeight), start = () => root.getBoundingClientRect().top + scrollY;
   const live = () => root.classList.contains("live");
   const go = (share: number) => scrollTo({ top: start() + share * way(), behavior: "instant" });
 
-  // ---- the workouts go by, once
+  // ---- the bar: it changes for the workout one stops on, never for those that go by
+  let plates = [20], resting = 0;
+  const weights = sessions.map(({ sets, best }) => sets[best][0]), summit = weights.indexOf(Math.max(...weights));
+  const load = (i: number) => {
+    plates = platesFor(weights[i]);
+    scene?.load(plates, true);
+    if (sessions[i].record) scene?.flash();
+  };
+
+  // ---- the workouts go by, once. The bar waits, then takes the heaviest weight, the first day it was lifted.
   let film = 0, played = false;
   const stop = () => { played = true; cancelAnimationFrame(film); root.classList.remove("playing"); };
   const play = () => {
     played = true;
     root.classList.add("playing");
     const begin = performance.now();
+    let loaded = false;
     const next = (now: number) => {
-      const k = part(now - begin, 0, FILM);
-      show(Math.round(k * (sessions.length - 1)));
-      load();
-      if (k < 1) film = requestAnimationFrame(next); else stop();
+      const k = part(now - begin, 0, FILM), i = Math.round(k * (sessions.length - 1));
+      show(i);
+      if (i >= summit && !loaded) { loaded = true; load(summit); }
+      if (k < 1) film = requestAnimationFrame(next); else { stop(); scene?.flash(); }
     };
     film = requestAnimationFrame(next);
   };
-  let near = true;
-  const load = () => scene?.load(near ? [20] : platesFor(sessions[shown].sets[sessions[shown].best][0]), true);
 
   let frame = 0;
   const follow = () => {
@@ -71,9 +77,7 @@ export async function startStage(context: WebGL2RenderingContext | null): Promis
     pin.style.setProperty("--first", String(1 - part(at, .06, .34)));
     pin.style.setProperty("--second", String(part(at, .5, .78)));
     pin.classList.toggle("bar", at > .34);
-    near = at < .5;
     scene?.view(part(at, LEAVE, ARRIVE), root.classList.contains("ready"));
-    load();
     if (!played && at > .7 && pin.getBoundingClientRect().bottom > innerHeight * .5) play();
   };
   const queue = () => { if (!frame) frame = requestAnimationFrame(follow); };
@@ -84,7 +88,7 @@ export async function startStage(context: WebGL2RenderingContext | null): Promis
     show(0);
     follow();
   } else show(sessions.length - 1);
-  const choose = (i: number) => { stop(); show(i); if (live()) load(); };
+  const choose = (i: number) => { stop(); show(i); clearTimeout(resting); resting = window.setTimeout(load, 170, i); };
   day.addEventListener("input", () => choose(Number(day.value)));
   // The slider itself only answers the keyboard and screen readers: under a finger it would move at every attempt to scroll.
   // Here a finger must go sideways, or tap; up and down is the page's.
@@ -122,12 +126,12 @@ export async function startStage(context: WebGL2RenderingContext | null): Promis
   try {
     const { createStage } = await import("./stage3d.ts");
     scene = await createStage(byId<HTMLCanvasElement>("stage-canvas"), context);
-    scene.load([20], false);
+    scene.load(plates, false);
     follow();
     root.classList.add("ready");
     // The other plates are built one by one, while nothing else is going on.
     const later = window.requestIdleCallback ?? ((task: () => void) => setTimeout(task, 60));
-    const missing = [...new Set(sessions.flatMap(({ sets, best }) => platesFor(sets[best][0])))];
+    const missing = [...new Set(weights.flatMap(platesFor))];
     const build = () => { const weight = missing.pop(); if (weight && scene) { scene.prepare(weight); later(build); } };
     later(build);
     // The device can take the 3D away at any time (sleep, memory): the pictures take over.
