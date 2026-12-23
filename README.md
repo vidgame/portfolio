@@ -1,1 +1,44 @@
-# portfolio
+# Portfolio
+
+Mon portfolio : **[vidgame.github.io/portfolio](https://vidgame.github.io/portfolio/)**, en français et en [anglais](https://vidgame.github.io/portfolio/en/).
+
+La page est une carte de mon code. Chaque projet y occupe une surface proportionnelle à sa taille réelle, calculée avec
+l’algorithme d’[Octet](https://github.com/vidgame/octet). Un clic sur une tuile ouvre le projet, et chacun se manipule :
+
+| Projet | À essayer | D’où cela vient |
+| --- | --- | --- |
+| [Track](https://github.com/vidgame/Track) | charger une barre et lire le 1RM estimé | la formule de l’app (`src/lib/e1rm.ts`) |
+| [LETEC+](https://github.com/vidgame/letec-plus) | une journée de tous les bus et métros de Wallonie | les horaires officiels du TEC (`tools/build_network.py`) |
+| Voxline | une conversation transcrite, traduite, mot par mot | une vraie analyse de l’app (`src/data/dialogue.json`) |
+| [Octet](https://github.com/vidgame/octet) | parcourir les fichiers de mes dépôts publics | l’algorithme et les couleurs de l’app (`src/lib/treemap.ts`) |
+
+## Développer
+
+Node 22, et Python 3.11 pour les horaires.
+
+```sh
+npm install
+npm run dev            # http://localhost:5173
+npm test               # calculs : carte, 1RM, disques, réseau
+npm run build          # site statique dans dist/
+npm run data           # taille du code, commits, tests, versions : src/data/projects.json et tree.json
+npm run data:network   # horaires TEC du jour (environ 90 Mo téléchargés) : public/data/network.bin
+```
+
+Vite et TypeScript, sans framework. Le HTML est écrit au moment du build (`src/site/render.ts`), les scripts n’ajoutent que ce
+qui bouge. Les textes des deux langues sont dans `src/site/copy.ts`.
+
+## Mise en ligne
+
+Le workflow `.github/workflows/pages.yml` publie la page à chaque envoi sur `main`, et chaque nuit avec des chiffres et des
+horaires à jour. À régler une fois : dépôt public, puis **Settings → Pages → Source : GitHub Actions**.
+
+**Voxline** : tant que son dépôt est privé, la page annonce la bêta, sans lien. Dès qu’il devient public, la publication suivante
+ajoute d’elle-même le lien, la version et ses fichiers dans la carte d’Octet.
+
+## Crédits
+
+- Horaires : LETEC – Open Data via Belgian Mobility, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), simplifiés.
+  LETEC+ est une app indépendante et non officielle, sans lien avec LETEC (TEC), l’OTW ou Belgian Mobility.
+- Fond de carte des captures de LETEC+ : [OpenFreeMap](https://openfreemap.org/) © OpenMapTiles, données © contributeurs OpenStreetMap.
+- Polices : [Anybody](https://github.com/Etcetera-Type-Co/Anybody) et [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk), licence OFL.

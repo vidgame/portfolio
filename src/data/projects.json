@@ -1,0 +1,47 @@
+{
+  "measured": "2026-12-23",
+  "projects": {
+    "track": {
+      "repo": "vidgame/Track",
+      "public": true,
+      "bytes": 3346038,
+      "files": 420,
+      "tests": 781,
+      "commits": 256,
+      "release": {
+        "version": "1.3.4",
+        "date": "2026-12-22"
+      }
+    },
+    "letec": {
+      "repo": "vidgame/letec-plus",
+      "public": true,
+      "bytes": 1390053,
+      "files": 234,
+      "tests": 289,
+      "commits": 211,
+      "release": {
+        "version": "1.0.1",
+        "date": "2026-12-23"
+      }
+    },
+    "octet": {
+      "repo": "vidgame/octet",
+      "public": true,
+      "bytes": 139281,
+      "files": 17,
+      "tests": 11,
+      "commits": 5,
+      "release": null
+    },
+    "voxline": {
+      "repo": "vidgame/voxline",
+      "public": false,
+      "bytes": 330804,
+      "files": 84,
+      "tests": 36,
+      "commits": 17,
+      "release": null
+    }
+  }
+}

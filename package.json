@@ -1,0 +1,23 @@
+{
+  "name": "portfolio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node --test --experimental-strip-types 'src/**/*.test.ts'",
+    "data": "node tools/stats.mjs",
+    "data:network": "python3 tools/build_network.py"
+  },
+  "dependencies": {
+    "@fontsource-variable/anybody": "^5.2.0",
+    "@fontsource-variable/hanken-grotesk": "^5.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4"
+  }
+}

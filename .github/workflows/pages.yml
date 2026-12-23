@@ -1,0 +1,50 @@
+# Publishes the page on GitHub Pages: on every push to main, and every night with fresh numbers and today's timetable.
+name: Page
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # If GitHub or Belgian Mobility does not answer, the page is built with the data kept in the repository.
+      - name: Measure the projects
+        run: npm run data
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        continue-on-error: true
+      - name: Today's TEC timetable
+        run: npm run data:network
+        continue-on-error: true
+      - run: npm test
+      - run: npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deploy
+        uses: actions/deploy-pages@v4
