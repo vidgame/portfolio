@@ -106,7 +106,7 @@ export const fr: Copy = {
   track: {
     apk: "Télécharger l’APK", web: "Ouvrir la version web", film: "Voir le film, 30 secondes", close: "Fermer",
     first: "Chaque série compte.", second: "Track les retient toutes.",
-    hint: "Track garde la meilleure série de chaque séance et l’estime sur une répétition. Défilez, ou glissez sur la courbe : la barre se charge comme ce jour-là.",
+    hint: "Track garde la meilleure série de chaque séance et l’estime sur une répétition. Glissez le long de la courbe : la barre se charge comme ce jour-là.",
     estimated: "estimés sur une répétition", record: "Record", dayLabel: "Séance",
     stills: ["Un disque noir de 20 kg avec le logo de Track en acier et deux éclairs cyan", "La barre entière, chargée, sur un sol de salle de sport"],
     showsLabel: "Écrans de Track",
@@ -239,7 +239,7 @@ export const en: Copy = {
   track: {
     apk: "Download the APK", web: "Open the web version", film: "Watch the film, 30 seconds", close: "Close",
     first: "Every set counts.", second: "Track remembers them all.",
-    hint: "Track keeps the best set of each workout and estimates it for a single rep. Scroll, or slide along the curve: the bar is loaded as it was that day.",
+    hint: "Track keeps the best set of each workout and estimates it for a single rep. Slide along the curve: the bar is loaded as it was that day.",
     estimated: "estimated for a single rep", record: "Record", dayLabel: "Workout",
     stills: ["A black 20 kg plate with the logo of Track in steel and two cyan lightning bolts", "The whole bar, loaded, on the floor of a gym"],
     showsLabel: "Screens of Track",

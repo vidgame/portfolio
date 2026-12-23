@@ -7,7 +7,7 @@ l’algorithme d’[Octet](https://github.com/vidgame/octet). Un clic sur une tu
 
 | Projet | À essayer | D’où cela vient |
 | --- | --- | --- |
-| [Track](https://github.com/vidgame/Track) | traverser 72 séances de développé couché en défilant : la courbe s’allume, la barre se charge comme ce jour-là | les données de démonstration et la formule de l’app (`src/data/bench.json`, `src/lib/e1rm.ts`) |
+| [Track](https://github.com/vidgame/Track) | glisser le long de 72 séances de développé couché : la courbe s’allume, la barre se charge comme ce jour-là | les données de démonstration et la formule de l’app (`src/data/bench.json`, `src/lib/e1rm.ts`) |
 | [LETEC+](https://github.com/vidgame/letec-plus) | une journée de tous les bus et métros de Wallonie | les horaires officiels du TEC (`tools/build_network.py`) |
 | Voxline | une conversation transcrite, traduite, mot par mot | une vraie analyse de l’app (`src/data/dialogue.json`) |
 | [Octet](https://github.com/vidgame/octet) | parcourir les fichiers de mes dépôts publics | l’algorithme et les couleurs de l’app (`src/lib/treemap.ts`) |
@@ -34,8 +34,8 @@ qui bouge. Les textes des deux langues sont dans `src/site/copy.ts`.
 - **Carte de LETEC+** (`src/netview.ts`, `src/net.worker.ts`) : les lignes sont dessinées en dehors du fil principal, la page ne
   se fige donc pas pendant un zoom.
 - **Scène de Track** (`src/demos/stage.ts`, `src/demos/stage3d.ts`) : three.js, chargé seulement à l’approche de la section, et
-  seulement avec une vraie carte graphique (`src/demos/gpu.ts`). Le défilement fait avancer la scène ; rien n’est redessiné quand
-  rien ne bouge. Sans 3D ou avec les animations réduites, deux images fixes (`public/img/track-plate*.webp`, `track-bar*.webp`).
+  seulement avec une vraie carte graphique (`src/demos/gpu.ts`). Le défilement ne fait que reculer la caméra, il ne change
+  jamais la séance ; rien n’est redessiné quand rien ne bouge. Sans 3D ou avec les animations réduites, deux images fixes (`public/img/track-plate*.webp`, `track-bar*.webp`).
 - **Logo de Track** (`src/data/track-logo.ts`) : tracé à partir de `logo.png` de l’app, mis en relief sur les disques. Le film
   (`public/video/`) et les slogans viennent du site officiel de Track.
 - **Couleurs** : celles des apps. Track : argent `#d3d7de` (icône), nuit `#09090b`, cyan `#06b6d4`, violet `#b47af9` (records), orange `#f97316` (repos).

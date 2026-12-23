@@ -122,8 +122,8 @@ export function render(lang: Lang): { head: string; body: string } {
         `<button role="tab" id="show-tab-${i}" aria-controls="show-${i}" aria-selected="${!i}" tabindex="${i ? -1 : 0}" data-tone="${tones[i]}"><strong>${word}</strong><span>${text}</span></button>`).join("")}</div>
       <div class="shows-text">${t.track.shows.map(([, text], i) => `<p${i ? " hidden" : ""}>${text}</p>`).join("")}</div>
       <div class="shows-room"><i class="tube" aria-hidden="true"></i><i class="tube" aria-hidden="true"></i>
-        ${t.track.shows.map(([, , alt], i) => `<div class="device ${files[i] === "desk" ? "desktop" : "phone"}${i ? "" : " on"}" role="tabpanel" id="show-${i}" aria-labelledby="show-tab-${i}">${
-          files[i] === "desk" ? img("track-desk.webp", alt, 2048, 1280) : `<p class="phone-top" aria-hidden="true">18:42${signal}</p>${img(`track-${files[i]}.webp`, alt, 900, 1859)}`}</div>`).join("")}</div>
+        <div class="shows-row" id="shows-row" tabindex="0" role="group" aria-label="${t.track.showsLabel}">${t.track.shows.map(([, , alt], i) => `<div class="device ${files[i] === "desk" ? "desktop" : "phone"}${i ? "" : " on"}" role="tabpanel" id="show-${i}" aria-labelledby="show-tab-${i}">${
+          files[i] === "desk" ? `<picture><source media="(max-width: 640px)" srcset="${base}img/track-desk-tall.webp" width="1440" height="2256">${img("track-desk.webp", alt, 2048, 1280)}</picture>` : `<p class="phone-top" aria-hidden="true">18:42${signal}</p>${img(`track-${files[i]}.webp`, alt, 900, 1859)}`}</div>`).join("")}</div></div>
       <p class="small shows-note">${t.track.note}</p></div></div>
     <div class="wrap intro track-about">${news("track")}<div class="about">${t.projects.track.about.map(p => `<p>${p}</p>`).join("")}<div class="actions">${button(github("track"), t.code, " line")}</div></div></div>
     ${facts("track")}</section>`;
