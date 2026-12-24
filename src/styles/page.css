@@ -223,7 +223,8 @@ figcaption, .demo-label { font-size: 16px; line-height: 1.45; }
   .work-days { gap: 1px; height: 116px; }
   .news a { grid-template-columns: minmax(0, 1fr); padding: 7px 0; }
   .notice { bottom: max(70px, env(safe-area-inset-bottom)); }
-  .minimap { right: 50%; translate: 50% 0; }
+  .minimap { right: 50%; translate: 50% 0; transition: translate .2s, visibility .2s; }
+  .minimap.away { translate: 50% 80px; visibility: hidden; }
   .minimap a { width: 46px; height: 36px; }
   .minimap .up { line-height: 36px; }
 }

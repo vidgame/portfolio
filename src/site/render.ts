@@ -136,7 +136,7 @@ export function render(lang: Lang): { head: string; body: string } {
         <div class="shows-row" id="shows-row" tabindex="0" role="group" aria-label="${t.track.showsLabel}">${t.track.shows.map(([, , alt], i) => `<div class="device ${files[i] === "desk" ? "desktop" : "phone"}${files[i] === "month" ? " gold" : ""}${i ? "" : " on"}" role="tabpanel" id="show-${i}" aria-labelledby="show-tab-${i}">${
           files[i] === "desk" ? `<picture><source media="(max-width: 640px)" srcset="${base}img/track-desk-tall.webp" width="1440" height="2256">${img("track-desk.webp", alt, 2048, 1280)}</picture>` : `<p class="phone-top" aria-hidden="true">18:42${signal}</p>${img(`track-${files[i]}-${lang}.webp`, alt, 900, 1898)}`}</div>`).join("")}</div></div>
       <p class="small shows-note">${t.track.note}</p></div></div>
-    <div class="wrap intro track-about">${news("track")}<div class="about">${t.projects.track.about.map(p => `<p>${p}</p>`).join("")}<div class="actions">${button(github("track"), t.code, " line")}</div></div></div>
+    <div class="wrap intro track-about">${news("track")}<div class="about">${t.projects.track.about.map(p => `<p>${p}</p>`).join("")}<div class="actions">${button(`https://track-44dc4.web.app/${lang === "en" ? "en/" : ""}`, t.track.site, " line")}${button(github("track"), t.code, " line")}</div></div></div>
     ${facts("track")}</section>`;
 
   const letec = world("letec",

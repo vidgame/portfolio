@@ -38,3 +38,10 @@ const here = new IntersectionObserver(seen => {
   }
 }, { rootMargin: "-50% 0px -50% 0px" });
 document.querySelectorAll(".world").forEach(world => here.observe(world));
+/** On a phone the menu is centred: it steps aside while a button passes at the bottom of the screen, instead of covering it. */
+const covered = new Set<Element>();
+const strip = new IntersectionObserver(seen => {
+  for (const { isIntersecting, target } of seen) if (isIntersecting) covered.add(target); else covered.delete(target);
+  minimap.classList.toggle("away", covered.size > 0);
+}, { rootMargin: "-90% 0px 0px" });
+document.querySelectorAll(".world .actions .btn").forEach(button => strip.observe(button));
