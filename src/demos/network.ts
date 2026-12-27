@@ -1,4 +1,4 @@
-// LETEC+: a day of the whole network, minute by minute.
+// Interligne: a day of the whole network, minute by minute.
 import { brusselsMinute, pace } from "../lib/network.ts";
 import { NetView, network } from "../netview.ts";
 import { animate, byId, calm, page, press } from "../page.ts";

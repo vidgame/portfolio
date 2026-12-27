@@ -8,7 +8,7 @@ un clic ouvre le projet, et chacun se manipule :
 | Projet | À essayer | D’où cela vient |
 | --- | --- | --- |
 | [Track](https://github.com/vidgame/Track) | glisser le long de 72 séances de développé couché : la courbe s’allume, la barre se charge comme ce jour-là | les données de démonstration et la formule de l’app (`src/data/bench.json`, `src/lib/e1rm.ts`) |
-| [LETEC+](https://github.com/vidgame/letec-plus) | une journée de tous les bus et métros de Wallonie | les horaires officiels du TEC (`tools/build_network.py`) |
+| [Interligne](https://github.com/vidgame/letec-plus) | une journée de tous les bus et métros de Wallonie | les horaires officiels du TEC (`tools/build_network.py`) |
 | Voxline | une conversation transcrite, traduite, mot par mot | une vraie analyse de l’app (`src/data/dialogue.json`) |
 | [Octet](https://github.com/vidgame/octet) | parcourir les fichiers de mes dépôts publics | l’algorithme et les couleurs de l’app (`src/lib/treemap.ts`) |
 
@@ -34,7 +34,7 @@ qui bouge. Les textes des deux langues sont dans `src/site/copy.ts`.
 - **Dernières modifications** (`src/news.ts`) : le navigateur du visiteur demande à l’API publique de GitHub les derniers commits
   de chaque projet public, sans clé, au plus toutes les dix minutes. Une notification dit ce qui a changé depuis sa dernière
   visite ; la date de cette visite reste dans son navigateur. Si GitHub ne répond pas, la liste de la dernière publication reste affichée.
-- **Carte de LETEC+** (`src/netview.ts`, `src/net.worker.ts`) : les lignes sont dessinées en dehors du fil principal, la page ne
+- **Carte d’Interligne** (`src/netview.ts`, `src/net.worker.ts`) : les lignes sont dessinées en dehors du fil principal, la page ne
   se fige donc pas pendant un zoom.
 - **Scène de Track** (`src/demos/stage.ts`, `src/demos/stage3d.ts`) : three.js, chargé seulement à l’approche de la section, et
   seulement avec une vraie carte graphique (`src/demos/gpu.ts`). Le défilement ne fait que reculer la caméra, il ne change
@@ -55,7 +55,7 @@ ajoute d’elle-même le lien, la version et ses fichiers dans la carte d’Octe
 ## Crédits
 
 - Horaires : LETEC – Open Data via Belgian Mobility, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), simplifiés.
-  LETEC+ est une app indépendante et non officielle, sans lien avec LETEC (TEC), l’OTW ou Belgian Mobility.
-- Fond de carte des captures de LETEC+ : [OpenFreeMap](https://openfreemap.org/) © OpenMapTiles, données © contributeurs OpenStreetMap.
+  Interligne est une app indépendante et non officielle, sans lien avec LETEC (TEC), l’OTW ou Belgian Mobility.
+- Fond de carte des captures d’Interligne : [OpenFreeMap](https://openfreemap.org/) © OpenMapTiles, données © contributeurs OpenStreetMap.
 - 3D : [three.js](https://threejs.org/), licence MIT.
 - Polices : [Anybody](https://github.com/Etcetera-Type-Co/Anybody) et [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk), licence OFL.

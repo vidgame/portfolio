@@ -1,4 +1,4 @@
-/* The four things to try: Track's bar, LETEC+'s network, Voxline's conversation, Octet's window. */
+/* The four things to try: Track's bar, Interligne's network, Voxline's conversation, Octet's window. */
 
 input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 40px; margin: 0; background: none; cursor: pointer; }
 input[type="range"]::-webkit-slider-runnable-track { height: 4px; background: currentColor; }
@@ -6,7 +6,7 @@ input[type="range"]::-moz-range-track { height: 4px; background: currentColor; }
 input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 36px; margin-top: -16px; border: 0; border-radius: 0; background: var(--thumb, var(--fg)); }
 input[type="range"]::-moz-range-thumb { width: 18px; height: 36px; border: 0; border-radius: 0; background: var(--thumb, var(--fg)); }
 
-/* ---------- LETEC+ ---------- */
+/* ---------- Interligne ---------- */
 .network { --thumb: var(--navy); }
 .net-stage { position: relative; height: clamp(400px, min(78svh, 84vw), 900px); }
 .net-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }

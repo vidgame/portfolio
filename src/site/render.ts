@@ -7,7 +7,7 @@ import { ink } from "../lib/fit.ts";
 import { en, fr, type Copy, type Lang, type ProjectId } from "./copy.ts";
 
 /** Where the page is published: search engines and shared links need the full address. */
-const SITE = "https://vidgame.github.io/portfolio/";
+const SITE = "https://portfolio.norlide.com/";
 
 /** Where each app is in the picture, in percent, and the size of its picture alone (for phones). */
 interface Lineup { ratio: [number, number]; apps: Record<ProjectId, { box: number[]; small: number; large: number; alone: [number, number] }> }
@@ -15,7 +15,7 @@ interface Lineup { ratio: [number, number]; apps: Record<ProjectId, { box: numbe
 interface Project { repo: string; public: boolean; bytes: number; files: number; tests: number; commits: number; days: [string, number][]; news: { sha: string; date: string; text: string }[]; release: { version: string; date: string } | null }
 
 const json = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
-const NAMES: Record<ProjectId, string> = { track: "Track", letec: "LETEC+", voxline: "Voxline", octet: "Octet" };
+const NAMES: Record<ProjectId, string> = { track: "Track", letec: "Interligne", voxline: "Voxline", octet: "Octet" };
 /** The icon of the Android app, with the ink and the ground of the page in place of its blue and white. */
 const letecLogo = (label: string) => `<svg viewBox="18 18 72 72" width="132" height="132" role="img" aria-label="${label}"><path fill="var(--fg)" d="M18 18h72v72H18z"/>
   <path fill="var(--bg)" transform="translate(26.5 27.2) scale(.55)" d="M20,19 H71 V15.4 C71,14.3 72.2,13.8 73.1,14.4 L89.2,24.7 C90.2,25.3 90.2,26.7 89.2,27.3 L73.1,37.6 C72.2,38.2 71,37.7 71,36.6 V33 H58 C56.2,33 55,34.2 55,36 V73.2 C55,74.2 54.5,75.1 53.7,75.7 L44.3,82 C42.8,83 41,82 41,80.1 V36 C41,34.2 39.8,33 38,33 H12.4 C11.1,33 10.4,31.5 11.2,30.4 L18.1,20 C18.5,19.4 19.2,19 20,19 Z"/></svg>`;
@@ -115,7 +115,7 @@ export function render(lang: Lang): { head: string; body: string } {
       <canvas id="stage-canvas" aria-hidden="true"></canvas>
       <div class="act act-plate">${still("plate", t.track.stills[0])}
         <div class="wrap act-words"><h3>${t.track.first}</h3><p>${t.projects.track.lead}</p>
-          <div class="actions">${button(`${github("track")}/releases/latest`, t.track.apk)}${button("https://vidgame.github.io/Track/", t.track.web, " line")}</div>
+          <div class="actions">${button(`${github("track")}/releases/latest`, t.track.apk)}${button("https://track.norlide.com/app/", t.track.web, " line")}</div>
           <a class="film-open" id="film-open" href="${base}video/track-${lang}.mp4">${t.track.film}</a></div></div>
       <div class="act act-bar">${still("bar-75", t.track.stills[1])}
         <div class="curve"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><path d="${line}"/></svg>
@@ -140,7 +140,7 @@ export function render(lang: Lang): { head: string; body: string } {
     ${facts("track")}</section>`;
 
   const letec = world("letec",
-    button(`${github("letec")}/releases/latest`, t.letec.apk) + button("https://vidgame.github.io/letec-plus/", t.letec.web, " line") + button(github("letec"), t.code, " line"),
+    button(`${github("letec")}/releases/latest`, t.letec.apk) + button("https://interligne.norlide.com/", t.letec.web, " line") + button(github("letec"), t.code, " line"),
     `<div class="network waiting" id="network">
       <div class="net-stage"><canvas id="net-canvas" role="img" aria-label="${t.letec.mapLabel}"></canvas>
         <p class="net-status" id="net-status">${t.letec.loading}</p>
