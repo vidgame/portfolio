@@ -1,6 +1,6 @@
 # Portfolio
 
-Mon portfolio : **[vidgame.github.io/portfolio](https://vidgame.github.io/portfolio/)**, en français et en [anglais](https://vidgame.github.io/portfolio/en/).
+Mon portfolio : **[portfolio.norlide.com](https://portfolio.norlide.com/)**, en français et en [anglais](https://portfolio.norlide.com/en/).
 
 Les quatre apps y sont posées côte à côte sur leurs appareils, avec leurs vrais écrans. Pointer une app assombrit les autres,
 un clic ouvre le projet, et chacun se manipule :

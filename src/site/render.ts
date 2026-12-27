@@ -7,7 +7,7 @@ import { ink } from "../lib/fit.ts";
 import { en, fr, type Copy, type Lang, type ProjectId } from "./copy.ts";
 
 /** Where the page is published: search engines and shared links need the full address. */
-const SITE = "https://vidgame.github.io/portfolio/";
+const SITE = "https://portfolio.norlide.com/";
 
 /** Where each app is in the picture, in percent, and the size of its picture alone (for phones). */
 interface Lineup { ratio: [number, number]; apps: Record<ProjectId, { box: number[]; small: number; large: number; alone: [number, number] }> }
