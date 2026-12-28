@@ -15,10 +15,10 @@ interface Lineup { ratio: [number, number]; apps: Record<ProjectId, { box: numbe
 interface Project { repo: string; public: boolean; bytes: number; files: number; tests: number; commits: number; days: [string, number][]; news: { sha: string; date: string; text: string }[]; release: { version: string; date: string } | null }
 
 const json = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
-const NAMES: Record<ProjectId, string> = { track: "Track", letec: "Interligne", voxline: "Voxline", octet: "Octet" };
+const NAMES: Record<ProjectId, string> = { track: "Track", letec: "Halte", voxline: "Voxline", octet: "Octet" };
 /** The icon of the Android app, with the ink and the ground of the page in place of its blue and white. */
-const letecLogo = (label: string) => `<svg viewBox="18 18 72 72" width="132" height="132" role="img" aria-label="${label}"><path fill="var(--fg)" d="M18 18h72v72H18z"/>
-  <path fill="var(--bg)" transform="translate(26.5 27.2) scale(.55)" d="M20,19 H71 V15.4 C71,14.3 72.2,13.8 73.1,14.4 L89.2,24.7 C90.2,25.3 90.2,26.7 89.2,27.3 L73.1,37.6 C72.2,38.2 71,37.7 71,36.6 V33 H58 C56.2,33 55,34.2 55,36 V73.2 C55,74.2 54.5,75.1 53.7,75.7 L44.3,82 C42.8,83 41,82 41,80.1 V36 C41,34.2 39.8,33 38,33 H12.4 C11.1,33 10.4,31.5 11.2,30.4 L18.1,20 C18.5,19.4 19.2,19 20,19 Z"/></svg>`;
+const letecLogo = (label: string) => `<svg viewBox="0 0 512 512" width="132" height="132" role="img" aria-label="${label}"><path fill="var(--fg)" d="M0 0h512v512H0z"/>
+  <g transform="translate(-6 5)" fill="none" stroke="var(--bg)"><path d="M158 104V404M158 292a88 88 0 0 1 176 0V302" stroke-width="58" stroke-linecap="round"/><circle cx="334" cy="366" r="45" stroke-width="34"/></g></svg>`;
 const ORDER: ProjectId[] = ["track", "letec", "voxline", "octet"];
 const LINES: ProjectId[] = ["letec", "track", "voxline", "octet"];
 
@@ -140,7 +140,7 @@ export function render(lang: Lang): { head: string; body: string } {
     ${facts("track")}</section>`;
 
   const letec = world("letec",
-    button(`${github("letec")}/releases/latest`, t.letec.apk) + button("https://interligne.norlide.com/", t.letec.web, " line") + button(github("letec"), t.code, " line"),
+    button(`${github("letec")}/releases/latest`, t.letec.apk) + button("https://halte.norlide.com/", t.letec.web, " line") + button(github("letec"), t.code, " line"),
     `<div class="network waiting" id="network">
       <div class="net-stage"><canvas id="net-canvas" role="img" aria-label="${t.letec.mapLabel}"></canvas>
         <p class="net-status" id="net-status">${t.letec.loading}</p>

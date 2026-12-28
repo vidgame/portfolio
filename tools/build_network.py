@@ -1,4 +1,4 @@
-"""Turns one day of the TEC timetable into public/data/network.bin, the moving map of the Interligne section.
+"""Turns one day of the TEC timetable into public/data/network.bin, the moving map of the Halte section.
 
     python3 tools/build_network.py                      today's timetable, downloaded from Belgian Mobility (about 90 MB)
     python3 tools/build_network.py --archive tec.zip    an archive already downloaded
