@@ -3,7 +3,7 @@
 
 /** Where the ink of each word begins and ends at weight 900, in em: [left, right] at 50 %, then [left, right] at 150 %. */
 export const WORDS: Record<string, readonly [number, number, number, number]> = {
-  Track: [.005, 1.82, .062, 5.043], "LETEC+": [.005, 1.675, .07, 5.345],
+  Track: [.005, 1.82, .062, 5.043], Interligne: [.006, 3.065, .112, 8.694],
   Voxline: [.005, 2.252, .043, 6.16], Octet: [.005, 1.673, .04, 4.853],
 };
 

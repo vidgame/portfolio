@@ -42,7 +42,7 @@ export interface Copy {
 export const fr: Copy = {
   lang: "fr",
   title: "vidgame, des apps pour Android, Windows et le web",
-  description: "Le portfolio de vidgame : Track, LETEC+, Voxline et Octet, quatre apps pour Android, Windows et le web.",
+  description: "Le portfolio de vidgame : Track, Interligne, Voxline et Octet, quatre apps pour Android, Windows et le web.",
   skip: "Aller aux projets",
   me: {
     hello: "Salut, moi c’est vidgame.",
@@ -55,7 +55,7 @@ export const fr: Copy = {
   news: { title: "Dernières modifications", changed: "Modifié #", since: "Depuis votre dernière visite", one: "1 modification", many: "# modifications", close: "Fermer" },
   apps: {
     title: "Mes projets", text: "Quatre apps. <span class=\"nb\">Choisissez-en</span> une pour la voir de près.",
-    picture: "Track sur un écran et un téléphone, LETEC+ sur deux téléphones, Voxline sur un ordinateur portable et Octet sur un écran.",
+    picture: "Track sur un écran et un téléphone, Interligne sur deux téléphones, Voxline sur un ordinateur portable et Octet sur un écran.",
   },
   github: "GitHub",
   otherLang: { label: "English", href: "en/", lang: "en" },
@@ -119,20 +119,20 @@ export const fr: Copy = {
     note: "Track 1.4 sur Android, et dans le navigateur pour le grand écran, avec des données de démonstration.",
   },
   letec: {
-    logo: "Le logo de LETEC+ : un T en forme de flèche", apk: "Télécharger l’APK", web: "Ouvrir le site",
+    logo: "Le logo d’Interligne : un T en forme de flèche", apk: "Télécharger l’APK", web: "Ouvrir le site",
     mapLabel: "Carte animée du réseau TEC", running: "véhicules en route en Wallonie", time: "Heure", play: "Lancer", pause: "Arrêter",
     region: "Wallonie", places: "Cadrer la carte sur", loading: "Chargement du réseau…",
     failed: "Le réseau n’a pas pu être chargé. Rechargez la page pour réessayer.",
     day: "Positions selon les horaires du", credit: "Horaires : LETEC – Open Data via Belgian Mobility, CC BY 4.0, simplifiés pour cette carte.",
-    unofficial: "LETEC+ est une app indépendante et non officielle, sans lien avec LETEC (TEC), l’OTW ou Belgian Mobility.",
+    unofficial: "Interligne est une app indépendante et non officielle, sans lien avec LETEC (TEC), l’OTW ou Belgian Mobility.",
     screens: [
       ["Les arrêts autour de vous", "Liste des arrêts proches du centre de Liège, avec leur distance."],
       ["Les prochains départs", "Départs de la place Saint-Lambert, quai A : ligne, destination et heure."],
       ["Les itinéraires comparés", "Quatre itinéraires trouvés de Gosselies à Marcinelle, avec leur durée, leurs lignes et la marche. Le premier est recommandé."],
       ["Le trajet, de porte à porte", "Le premier itinéraire sur la carte, une couleur par étape : le bus 86, le bus 3, puis la marche."],
     ],
-    screensLabel: "Écrans de LETEC+",
-    screensNote: "LETEC+ sur Android, avec les horaires du 23 décembre 2026. Fond de carte : OpenFreeMap © OpenMapTiles, données © OpenStreetMap.",
+    screensLabel: "Écrans d’Interligne",
+    screensNote: "Interligne sur Android, avec les horaires du 23 décembre 2026. Fond de carte : OpenFreeMap © OpenMapTiles, données © OpenStreetMap.",
   },
   voxline: {
     soon: "Bientôt en bêta. Le code et les installeurs seront publics à ce moment-là.", released: "Télécharger Voxline",
@@ -158,7 +158,7 @@ export const fr: Copy = {
       { name: "Windows", text: "Trois façons d’y arriver : Rust natif, Tauri et WPF.", lines: ["track", "voxline", "octet"] },
       { name: "macOS et Linux", text: "Voxline a aussi ses paquets pour ces deux systèmes.", lines: ["voxline"] },
       { name: "C# et .NET", text: "Pour parcourir vite un disque Windows.", lines: ["octet"] },
-      { name: "Licence libre", text: "GPL-3.0 pour LETEC+ et Track, MIT pour Voxline.", lines: ["letec", "track", "voxline"] },
+      { name: "Licence libre", text: "GPL-3.0 pour Interligne et Track, MIT pour Voxline.", lines: ["letec", "track", "voxline"] },
       { name: "Utilisable sans compte", text: "Se connecter reste un choix, quand c’est possible.", lines: ["letec", "track", "voxline", "octet"] },
       { name: "Marche hors ligne", text: "Dans le bus, à la salle ou en avion.", lines: ["letec", "track", "voxline", "octet"] },
       { name: "Testé à chaque envoi", text: "GitHub relance les tests à chaque modification.", lines: ["letec", "track", "voxline", "octet"] },
@@ -175,7 +175,7 @@ export const fr: Copy = {
 export const en: Copy = {
   lang: "en",
   title: "vidgame, apps for Android, Windows and the web",
-  description: "The portfolio of vidgame: Track, LETEC+, Voxline and Octet, four apps for Android, Windows and the web.",
+  description: "The portfolio of vidgame: Track, Interligne, Voxline and Octet, four apps for Android, Windows and the web.",
   skip: "Skip to the projects",
   me: {
     hello: "Hi, I’m vidgame.",
@@ -188,7 +188,7 @@ export const en: Copy = {
   news: { title: "Latest changes", changed: "Changed #", since: "Since your last visit", one: "1 change", many: "# changes", close: "Close" },
   apps: {
     title: "My projects", text: "Four apps. Pick one to see it up close.",
-    picture: "Track on a monitor and a phone, LETEC+ on two phones, Voxline on a laptop and Octet on a monitor.",
+    picture: "Track on a monitor and a phone, Interligne on two phones, Voxline on a laptop and Octet on a monitor.",
   },
   github: "GitHub",
   otherLang: { label: "Français", href: "../", lang: "fr" },
@@ -252,20 +252,20 @@ export const en: Copy = {
     note: "Track 1.4 on Android, where English is in beta, and in the browser, in French, for the big screen. Demo data.",
   },
   letec: {
-    logo: "The logo of LETEC+: a T shaped like an arrow", apk: "Download the APK", web: "Open the website",
+    logo: "The logo of Interligne: a T shaped like an arrow", apk: "Download the APK", web: "Open the website",
     mapLabel: "Moving map of the TEC network", running: "vehicles on the road in Wallonia", time: "Time", play: "Play", pause: "Pause",
     region: "Wallonia", places: "Frame the map on", loading: "Loading the network…",
     failed: "The network could not be loaded. Reload the page to try again.",
     day: "Positions from the timetable of", credit: "Timetables: LETEC – Open Data via Belgian Mobility, CC BY 4.0, simplified for this map.",
-    unofficial: "LETEC+ is an independent, unofficial app, with no link to LETEC (TEC), the OTW or Belgian Mobility.",
+    unofficial: "Interligne is an independent, unofficial app, with no link to LETEC (TEC), the OTW or Belgian Mobility.",
     screens: [
       ["The stops around you", "List of the stops near the centre of Liège, with their distance."],
       ["The next departures", "Departures from Place Saint-Lambert in Liège, platform A: line, destination and time."],
       ["The journeys compared", "Four journeys found from Gosselies to Marcinelle, with their length, lines and walks. The first one is recommended."],
       ["The journey, door to door", "The first journey on the map, one colour per step: bus 86, bus 3, then a walk."],
     ],
-    screensLabel: "Screens of LETEC+",
-    screensNote: "LETEC+ on Android, with the timetable of 23 December 2026. The app is in French. Base map: OpenFreeMap © OpenMapTiles, data © OpenStreetMap.",
+    screensLabel: "Screens of Interligne",
+    screensNote: "Interligne on Android, with the timetable of 23 December 2026. The app is in French. Base map: OpenFreeMap © OpenMapTiles, data © OpenStreetMap.",
   },
   voxline: {
     soon: "Beta coming soon. The code and the installers will be public then.", released: "Download Voxline",
@@ -291,7 +291,7 @@ export const en: Copy = {
       { name: "Windows", text: "Three ways to get there: native Rust, Tauri and WPF.", lines: ["track", "voxline", "octet"] },
       { name: "macOS and Linux", text: "Voxline has packages for both.", lines: ["voxline"] },
       { name: "C# and .NET", text: "To go through a Windows drive quickly.", lines: ["octet"] },
-      { name: "Free software license", text: "GPL-3.0 for LETEC+ and Track, MIT for Voxline.", lines: ["letec", "track", "voxline"] },
+      { name: "Free software license", text: "GPL-3.0 for Interligne and Track, MIT for Voxline.", lines: ["letec", "track", "voxline"] },
       { name: "No account needed", text: "Signing in stays a choice, where it exists.", lines: ["letec", "track", "voxline", "octet"] },
       { name: "Works offline", text: "On the bus, at the gym or on a plane.", lines: ["letec", "track", "voxline", "octet"] },
       { name: "Tested on every push", text: "GitHub runs the tests again on every change.", lines: ["letec", "track", "voxline", "octet"] },
