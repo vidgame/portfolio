@@ -1,4 +1,4 @@
-// Shows the TEC network and its vehicles in Interligne's section. The lines are pictures drawn
+// Shows the TEC network and its vehicles in Halte's section. The lines are pictures drawn
 // elsewhere (netmap.ts), laid under the canvas and moved by the browser. Each frame only draws the vehicles.
 import { positions, type Network } from "./lib/network.ts";
 import { cartographer, METRO, NAVY, YELLOW, type Frame, type Loaded, type MapOrder } from "./netmap.ts";
