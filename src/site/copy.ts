@@ -36,7 +36,7 @@ export interface Copy {
   voxline: { soon: string; released: string; play: string; pause: string; timeline: string; language: string; original: string; english: string; both: string; speakers: [string, string]; hint: string; shot: string; shotAlt: string };
   octet: { demo: string; back: string; map: string; list: string; files: string; root: string; other: string; items: [string, string]; name: string; size: string; share: string; copy: string; copied: string; select: string };
   shared: { title: string; text: string;  stations: { name: string; text: string; lines: ProjectId[] }[] };
-  end: { title: string; text: string; profile: string; source: string; credits: string };
+  end: { title: string; text: string; profile: string; source: string; credits: string; legal: string };
 }
 
 export const fr: Copy = {
@@ -169,6 +169,7 @@ export const fr: Copy = {
     text: "Une idée, un bug, une question sur l’un des projets ? Ouvrez une issue sur son dépôt.",
     profile: "Voir mon profil GitHub", source: "Voir le code de cette page",
     credits: "Police des titres : Anybody. Police du texte : Hanken Grotesk.",
+    legal: "Mentions légales et confidentialité",
   },
 };
 
@@ -249,7 +250,7 @@ export const en: Copy = {
       ["Exercises", "All in one place, with the progress of each muscle group over 30 days.", "Track’s home screen: progress per muscle group and list of exercises"],
       ["Big screen", "The same app in the browser, even offline.", "Track’s dashboard on a computer: volume per week and latest exercises"],
     ],
-    note: "Track 1.4 on Android, where English is in beta, and in the browser, in French, for the big screen. Demo data.",
+    note: "Track 1.4 on Android, and in the browser for the big screen, with English in beta on both. Demo data.",
   },
   letec: {
     logo: "The logo of Halte: an h drawn like a bus line", apk: "Download the APK", web: "Open the website",
@@ -302,5 +303,6 @@ export const en: Copy = {
     text: "An idea, a bug, a question about one of the projects? Open an issue on its repository.",
     profile: "See my GitHub profile", source: "See the code of this page",
     credits: "Headings in Anybody, text in Hanken Grotesk.",
+    legal: "Legal notice and privacy",
   },
 };
