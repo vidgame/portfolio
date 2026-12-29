@@ -11,11 +11,12 @@
   if (document.documentElement.lang === "fr" && english && !robot && location.hash !== "#fr" && (kept() ?? detected()) === "en")
     location.replace(new URL(english.href).pathname + location.search + location.hash);
 
-  // Le cookie n'est écrit que sur un clic FR / EN. S'il est refusé, « #fr » évite d'être renvoyé vers l'anglais.
+  // Le cookie n'est écrit que sur un clic FR / EN et dure le temps de la session : au-delà, l'autorité belge demande un accord.
+  // S'il est refusé, « #fr » évite d'être renvoyé vers l'anglais.
   const choose = event => {
     const link = event.target.closest?.("a[data-lang]");
     if (!link || event.button > 1) return;
-    document.cookie = `norlide_lang=${link.dataset.lang}; Path=/; Max-Age=15552000; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}${shared ? "; Domain=norlide.com" : ""}`;
+    document.cookie = `norlide_lang=${link.dataset.lang}; Path=/; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}${shared ? "; Domain=norlide.com" : ""}`;
     if (link.dataset.lang === "fr" && kept() !== "fr") link.hash = "fr";
   };
   addEventListener("click", choose, true);
