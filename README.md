@@ -34,6 +34,8 @@ qui bouge. Les textes des deux langues sont dans `src/site/copy.ts`.
 - **Dernières modifications** (`src/news.ts`) : le navigateur du visiteur demande à l’API publique de GitHub les derniers commits
   de chaque projet public, sans clé, au plus toutes les dix minutes. Une notification dit ce qui a changé depuis sa dernière
   visite ; la date de cette visite reste dans son navigateur. Si GitHub ne répond pas, la liste de la dernière publication reste affichée.
+- **Langue** (`public/langue.js`) : une page française s’ouvre en anglais si le navigateur n’est pas en français. Un clic sur la
+  langue est retenu dans le cookie `norlide_lang`, commun à norlide.com, qui héberge aussi la page de confidentialité.
 - **Carte de Halte** (`src/netview.ts`, `src/net.worker.ts`) : les lignes sont dessinées en dehors du fil principal, la page ne
   se fige donc pas pendant un zoom.
 - **Scène de Track** (`src/demos/stage.ts`, `src/demos/stage3d.ts`) : three.js, chargé seulement à l’approche de la section, et

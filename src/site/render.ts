@@ -203,7 +203,7 @@ export function render(lang: Lang): { head: string; body: string } {
   const most = Math.max(...work.map(({ parts }) => parts.reduce((sum, [, n]) => sum + n, 0)));
   const chip = (id: ProjectId) => `<a class="chip ${id}" href="#${id}" data-id="${id}"><span>${NAMES[id]}</span></a>`;
   const me = `<section class="me" id="moi">
-    <nav class="me-nav wrap"><a href="https://github.com/vidgame">${t.github}</a><a href="${t.otherLang.href}" hreflang="${t.otherLang.lang}" lang="${t.otherLang.lang}">${t.otherLang.label}</a></nav>
+    <nav class="me-nav wrap"><a href="https://github.com/vidgame">${t.github}</a><a href="${t.otherLang.href}" hreflang="${t.otherLang.lang}" lang="${t.otherLang.lang}" data-lang="${t.otherLang.lang}">${t.otherLang.label}</a></nav>
     <div class="wrap me-words"><h1>${t.me.hello}</h1> <p>${t.me.line.replace(/\{(\w+)\}/g, (_, id) => chip(id as ProjectId))}</p></div>
     <div class="wrap me-foot"><p>${t.me.how}</p><p class="now" id="now" hidden>${t.me.now} <a href="#projects"></a><span lang="fr"></span></p><a class="btn" href="#projects">${t.me.go}</a></div>
     <figure class="work"><figcaption class="wrap"><strong>${t.me.commits(count.toLocaleString(lang), date(first, lang))}</strong></figcaption>
@@ -219,7 +219,7 @@ export function render(lang: Lang): { head: string; body: string } {
   </main>
   <footer class="end"><div class="wrap end-grid"><h2>${t.end.title}</h2><div><p>${t.end.text}</p>
       <div class="actions">${button("https://github.com/vidgame", t.end.profile)}${button("https://github.com/vidgame/portfolio", t.end.source, " line")}</div></div></div>
-    <p class="wrap small">${t.end.credits} ${t.letec.credit}</p>
+    <p class="wrap small">${t.end.credits} ${t.letec.credit} <a href="https://norlide.com/${lang === "fr" ? "" : "en/"}legal/">${t.end.legal}</a></p>
     <div class="scale" aria-hidden="true">${order.map(id => `<i class="${id}" style="flex:${(100 * projects[id].bytes / total).toFixed(2)}"></i>`).join("")}</div></footer>
   <nav class="minimap" id="minimap" aria-label="${t.minimap}" hidden>${ORDER.map(id => `<a class="${id}" href="#${id}" title="${NAMES[id]}"><span class="sr">${NAMES[id]}</span></a>`).join("")}<a class="up" href="#projects" aria-label="${t.back}">${t.backShort}</a></nav>
   <aside class="notice" id="notice" role="status" hidden><p>${t.news.since}</p><ul></ul><button type="button">${t.news.close}</button></aside>
