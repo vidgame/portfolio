@@ -48,8 +48,12 @@ qui bouge. Les textes des deux langues sont dans `src/site/copy.ts`.
 
 ## Mise en ligne
 
-Le workflow `.github/workflows/pages.yml` publie la page à chaque envoi sur `main`, et chaque nuit avec des chiffres et des
-horaires à jour. À régler une fois : dépôt public, puis **Settings → Pages → Source : GitHub Actions**.
+Le workflow `.github/workflows/publish.yml` publie la page à chaque envoi sur `main`, et chaque nuit avec des chiffres et des
+horaires à jour, sur le Worker Cloudflare `portfolio` (`wrangler.jsonc` : fichiers statiques, et `src/media.ts` pour lire le film par morceaux, ce que Safari exige). À régler une fois :
+
+1. **Cloudflare → Workers et Pages → portfolio → Paramètres → Compilations → Jeton API pour CI/CD externe** : créer un jeton limité à ce Worker.
+2. **GitHub → Settings → Secrets and variables → Actions** : deux secrets, `CLOUDFLARE_API_TOKEN` (ce jeton) et `CLOUDFLARE_ACCOUNT_ID` (l’identifiant du compte).
+3. Lancer **Actions → Page → Run workflow**, vérifier l’adresse `workers.dev`, puis ajouter le domaine personnalisé `portfolio.norlide.com` au Worker.
 
 **Voxline** : tant que son dépôt est privé, la page annonce la bêta, sans lien. Dès qu’il devient public, la publication suivante
 ajoute d’elle-même le lien, la version et ses fichiers dans la carte d’Octet.
