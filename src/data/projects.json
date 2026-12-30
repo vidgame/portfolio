@@ -2,7 +2,7 @@
   "measured": "2026-12-23",
   "projects": {
     "track": {
-      "repo": "vidgame/Track",
+      "repo": "norlide/Track",
       "public": true,
       "bytes": 3346038,
       "files": 420,
@@ -103,7 +103,7 @@
       }
     },
     "octet": {
-      "repo": "vidgame/octet",
+      "repo": "norlide/octet",
       "public": true,
       "bytes": 139281,
       "files": 17,
@@ -133,7 +133,7 @@
       "release": null
     },
     "voxline": {
-      "repo": "vidgame/voxline",
+      "repo": "norlide/voxline",
       "public": false,
       "bytes": 330804,
       "files": 84,
