@@ -7,10 +7,10 @@ un clic ouvre le projet, et chacun se manipule :
 
 | Projet | À essayer | D’où cela vient |
 | --- | --- | --- |
-| [Track](https://github.com/vidgame/Track) | glisser le long de 72 séances de développé couché : la courbe s’allume, la barre se charge comme ce jour-là | les données de démonstration et la formule de l’app (`src/data/bench.json`, `src/lib/e1rm.ts`) |
+| [Track](https://github.com/norlide/Track) | glisser le long de 72 séances de développé couché : la courbe s’allume, la barre se charge comme ce jour-là | les données de démonstration et la formule de l’app (`src/data/bench.json`, `src/lib/e1rm.ts`) |
 | [Halte](https://github.com/vidgame/letec-plus) | une journée de tous les bus et métros de Wallonie | les horaires officiels du TEC (`tools/build_network.py`) |
 | Voxline | une conversation transcrite, traduite, mot par mot | une vraie analyse de l’app (`src/data/dialogue.json`) |
-| [Octet](https://github.com/vidgame/octet) | parcourir les fichiers de mes dépôts publics | l’algorithme et les couleurs de l’app (`src/lib/treemap.ts`) |
+| [Octet](https://github.com/norlide/octet) | parcourir les fichiers de mes dépôts publics | l’algorithme et les couleurs de l’app (`src/lib/treemap.ts`) |
 
 ## Développer
 
