@@ -53,7 +53,7 @@ horaires à jour, sur le Worker Cloudflare `portfolio` (`wrangler.jsonc` : fichi
 
 1. **Cloudflare → Workers et Pages → portfolio → Paramètres → Compilations → Jeton API pour CI/CD externe** : créer un jeton limité à ce Worker.
 2. **GitHub → Settings → Secrets and variables → Actions** : deux secrets, `CLOUDFLARE_API_TOKEN` (ce jeton) et `CLOUDFLARE_ACCOUNT_ID` (l’identifiant du compte).
-3. Lancer **Actions → Page → Run workflow**, vérifier l’adresse `workers.dev`, puis ajouter le domaine personnalisé `portfolio.norlide.com` au Worker.
+3. Lancer **Actions → Page → Run workflow**, puis ajouter le domaine personnalisé `portfolio.norlide.com` au Worker (l’adresse `workers.dev`, qui contient le nom du compte, est désactivée).
 
 **Voxline** : tant que son dépôt est privé, la page annonce la bêta, sans lien. Dès qu’il devient public, la publication suivante
 ajoute d’elle-même le lien, la version et ses fichiers dans la carte d’Octet.
